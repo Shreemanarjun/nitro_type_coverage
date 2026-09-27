@@ -425,6 +425,21 @@ class NitroTypeCoverageImpl : HybridNitroTypeCoverageSpec {
     override suspend fun nativeAsyncNullableString(value: String?): String? = value
     override var ratio: Double = 0.0
     override var label: String? = null
+    // §86 annotated getters: still Kotlin properties.
+    override val fastLevel: Long get() = 42L
+    override val mainWidth: Double get() = if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) 2.5 else -1.0
+    override val asyncLabel: String get() = "async-getter"
+    override val nativeAsyncCount: Long get() = 7L
+    // §87 shared types
+    override fun scaleVec(v: nitro.tc_shared_module.TcSharedVec, k: Double) = nitro.tc_shared_module.TcSharedVec(v.x * k, v.y * k)
+    override fun kindAt(index: Long) = nitro.tc_shared_module.TcSharedKind.values()[(index % 3).toInt()]
+    override var fastCounter: Long = 0L
+    private var mainGain86 = 0.0
+    private fun onMain() = android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
+    // -1 records an accessor that ran off the main thread.
+    override var mainGain: Double
+        get() = if (onMain()) mainGain86 else -1.0
+        set(value) { mainGain86 = if (onMain()) value else -1.0 }
     override fun scaleFast(v: Double, factor: Double): Double = v * factor
     override fun notFast(v: Boolean): Boolean = !v
     override fun nextStatusFast(s: TcStatus): TcStatus = TcStatus.values()[(s.ordinal + 1) % 3]

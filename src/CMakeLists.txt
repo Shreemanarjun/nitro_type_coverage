@@ -17,7 +17,7 @@ endif()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(NITRO_NATIVE "${CMAKE_CURRENT_SOURCE_DIR}/native")
-# NITRO_LINK_SPEC_CHECKSUM 4c56d23fc870c166
+# NITRO_LINK_SPEC_CHECKSUM 849aecc160604fb5
 set(GENERATED_CPP "${CMAKE_CURRENT_SOURCE_DIR}/../lib/src/generated/cpp")
 
 add_library(nitro_type_coverage SHARED
@@ -44,4 +44,51 @@ target_compile_definitions(nitro_type_coverage PUBLIC DART_SHARED_LIB)
 if(ANDROID)
   target_link_libraries(nitro_type_coverage PRIVATE android log)
   target_link_options(nitro_type_coverage PRIVATE "-Wl,-z,max-page-size=16384")
+endif()
+
+add_library(tc_shared SHARED
+  "${CMAKE_CURRENT_SOURCE_DIR}/../lib/src/generated/cpp/tc_shared.bridge.g.cpp"
+  "dart_api_dl.c"
+)
+target_include_directories(tc_shared PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../lib/src/generated/cpp"
+  "${NITRO_NATIVE}"
+)
+set_target_properties(tc_shared PROPERTIES OUTPUT_NAME "tc_shared")
+target_compile_definitions(tc_shared PUBLIC DART_SHARED_LIB)
+if(ANDROID)
+  target_link_libraries(tc_shared PRIVATE android log)
+  target_link_options(tc_shared PRIVATE "-Wl,-z,max-page-size=16384")
+elseif(WIN32)
+  target_link_libraries(tc_shared PRIVATE dbghelp)
+elseif(UNIX AND NOT APPLE)
+  target_link_libraries(tc_shared PRIVATE dl pthread)
+endif()
+
+add_library(tc_second SHARED
+  "${CMAKE_CURRENT_SOURCE_DIR}/../lib/src/generated/cpp/tc_second.bridge.g.cpp"
+  "dart_api_dl.c"
+)
+if(NOT ANDROID)
+  if(DEFINED NITRO_IMPL_SRC_tc_second)
+    target_sources(tc_second PRIVATE "${NITRO_IMPL_SRC_tc_second}")
+  else()
+    target_sources(tc_second PRIVATE "HybridTcSecond.cpp")
+  endif()
+endif()
+target_include_directories(tc_second PRIVATE
+  "${CMAKE_CURRENT_SOURCE_DIR}"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../lib/src/generated/cpp"
+  "${NITRO_NATIVE}"
+)
+set_target_properties(tc_second PROPERTIES OUTPUT_NAME "tc_second")
+target_compile_definitions(tc_second PUBLIC DART_SHARED_LIB)
+if(ANDROID)
+  target_link_libraries(tc_second PRIVATE android log)
+  target_link_options(tc_second PRIVATE "-Wl,-z,max-page-size=16384")
+elseif(WIN32)
+  target_link_libraries(tc_second PRIVATE dbghelp)
+elseif(UNIX AND NOT APPLE)
+  target_link_libraries(tc_second PRIVATE dl pthread)
 endif()

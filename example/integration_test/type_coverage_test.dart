@@ -9,7 +9,7 @@
 
 import 'dart:async';
 import 'support/process_rss.dart';
-import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kDebugMode, kIsWeb;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -19,6 +19,8 @@ import 'package:nitro_type_coverage/nitro_type_coverage.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  // testWidgets, not test(): `flutter drive` (the web runner) only reports
+  // testWidgets — plain test() blocks pass there without ever running.
 
   // Bound in setUpAll, not here: on web the WASM module loads asynchronously,
   // so reading `.instance` during registration throws — and then NOTHING
@@ -36,66 +38,60 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§1 Primitives — sync echo', () {
-    test('int: 0', () => expect(tc.echoInt(0), 0));
-    test('int: 1', () => expect(tc.echoInt(1), 1));
-    test('int: -1', () => expect(tc.echoInt(-1), -1));
-    test('int: int64 max', () {
+    testWidgets('int: 0', (_) async => expect(tc.echoInt(0), 0));
+    testWidgets('int: 1', (_) async => expect(tc.echoInt(1), 1));
+    testWidgets('int: -1', (_) async => expect(tc.echoInt(-1), -1));
+    testWidgets('int: int64 max', (_) async {
       const max = 9223372036854775807;
       expect(tc.echoInt(max), max);
     });
-    test('int: int64 min', () {
+    testWidgets('int: int64 min', (_) async {
       const min = -9223372036854775808;
       expect(tc.echoInt(min), min);
     });
 
-    test('double: 0.0', () => expect(tc.echoDouble(0.0), 0.0));
-    test(
-      'double: 3.14159265358979',
-      () => expect(
+    testWidgets('double: 0.0', (_) async => expect(tc.echoDouble(0.0), 0.0));
+    testWidgets(
+      'double: 3.14159265358979', (_) async => expect(
         tc.echoDouble(3.14159265358979),
         closeTo(3.14159265358979, 1e-12),
       ),
     );
-    test(
-      'double: infinity',
-      () => expect(tc.echoDouble(double.infinity), double.infinity),
+    testWidgets(
+      'double: infinity', (_) async => expect(tc.echoDouble(double.infinity), double.infinity),
     );
-    test(
-      'double: -infinity',
-      () => expect(
+    testWidgets(
+      'double: -infinity', (_) async => expect(
         tc.echoDouble(double.negativeInfinity),
         double.negativeInfinity,
       ),
     );
-    test('double: NaN', () => expect(tc.echoDouble(double.nan).isNaN, isTrue));
-    test(
-      'double: maxFinite',
-      () => expect(tc.echoDouble(double.maxFinite), double.maxFinite),
+    testWidgets('double: NaN', (_) async => expect(tc.echoDouble(double.nan).isNaN, isTrue));
+    testWidgets(
+      'double: maxFinite', (_) async => expect(tc.echoDouble(double.maxFinite), double.maxFinite),
     );
-    test(
-      'double: minPositive',
-      () => expect(tc.echoDouble(double.minPositive), greaterThan(0)),
+    testWidgets(
+      'double: minPositive', (_) async => expect(tc.echoDouble(double.minPositive), greaterThan(0)),
     );
 
-    test('bool: true', () => expect(tc.echoBool(true), isTrue));
-    test('bool: false', () => expect(tc.echoBool(false), isFalse));
+    testWidgets('bool: true', (_) async => expect(tc.echoBool(true), isTrue));
+    testWidgets('bool: false', (_) async => expect(tc.echoBool(false), isFalse));
 
-    test('String: empty', () => expect(tc.echoString(''), ''));
-    test('String: ascii', () => expect(tc.echoString('hello'), 'hello'));
-    test('String: unicode', () => expect(tc.echoString('日本語 🎉'), '日本語 🎉'));
-    test(
-      'String: emoji cluster',
-      () => expect(tc.echoString('👨‍👩‍👧‍👦'), '👨‍👩‍👧‍👦'),
+    testWidgets('String: empty', (_) async => expect(tc.echoString(''), ''));
+    testWidgets('String: ascii', (_) async => expect(tc.echoString('hello'), 'hello'));
+    testWidgets('String: unicode', (_) async => expect(tc.echoString('日本語 🎉'), '日本語 🎉'));
+    testWidgets(
+      'String: emoji cluster', (_) async => expect(tc.echoString('👨‍👩‍👧‍👦'), '👨‍👩‍👧‍👦'),
     );
-    test('String: 1 KB', () {
+    testWidgets('String: 1 KB', (_) async {
       final s = 'a' * 1024;
       expect(tc.echoString(s), s);
     });
-    test('String: 64 KB', () {
+    testWidgets('String: 64 KB', (_) async {
       final s = 'x' * 65536;
       expect(tc.echoString(s).length, 65536);
     });
-    test('String: special chars', () {
+    testWidgets('String: special chars', (_) async {
       expect(tc.echoString('hello\nworld\t\r'), 'hello\nworld\t\r');
     });
   });
@@ -105,33 +101,28 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§2 Multi-param — sync', () {
-    test('addInts: 1+2+3 = 6', () => expect(tc.addInts(1, 2, 3), 6));
-    test('addInts: negative', () => expect(tc.addInts(-1, -2, -3), -6));
-    test('addInts: overflow wraps (int64)', () {
+    testWidgets('addInts: 1+2+3 = 6', (_) async => expect(tc.addInts(1, 2, 3), 6));
+    testWidgets('addInts: negative', (_) async => expect(tc.addInts(-1, -2, -3), -6));
+    testWidgets('addInts: overflow wraps (int64)', (_) async {
       const max = 9223372036854775807;
       expect(() => tc.addInts(max, 1, 0), returnsNormally);
     });
 
-    test(
-      'mulDoubles: 2.5 * 4.0 = 10.0',
-      () => expect(tc.mulDoubles(2.5, 4.0), closeTo(10.0, 1e-12)),
+    testWidgets(
+      'mulDoubles: 2.5 * 4.0 = 10.0', (_) async => expect(tc.mulDoubles(2.5, 4.0), closeTo(10.0, 1e-12)),
     );
-    test(
-      'mulDoubles: 0 * inf = NaN',
-      () => expect(tc.mulDoubles(0, double.infinity).isNaN, isTrue),
+    testWidgets(
+      'mulDoubles: 0 * inf = NaN', (_) async => expect(tc.mulDoubles(0, double.infinity).isNaN, isTrue),
     );
 
-    test(
-      'joinStrings: "a" + "b" with "-"',
-      () => expect(tc.joinStrings('a', 'b', '-'), 'a-b'),
+    testWidgets(
+      'joinStrings: "a" + "b" with "-"', (_) async => expect(tc.joinStrings('a', 'b', '-'), 'a-b'),
     );
-    test(
-      'joinStrings: empty separator',
-      () => expect(tc.joinStrings('foo', 'bar', ''), 'foobar'),
+    testWidgets(
+      'joinStrings: empty separator', (_) async => expect(tc.joinStrings('foo', 'bar', ''), 'foobar'),
     );
-    test(
-      'joinStrings: unicode separator',
-      () => expect(tc.joinStrings('a', 'b', '→'), 'a→b'),
+    testWidgets(
+      'joinStrings: unicode separator', (_) async => expect(tc.joinStrings('a', 'b', '→'), 'a→b'),
     );
   });
 
@@ -140,74 +131,63 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§3 Nullable primitives — sync (non-null paths)', () {
-    test('int?: 42 → 42', () => expect(tc.echoNullableInt(42), 42));
-    test('int?: 0 → 0', () => expect(tc.echoNullableInt(0), 0));
-    test(
-      'int?: large positive',
-      () => expect(tc.echoNullableInt(1000000), 1000000),
+    testWidgets('int?: 42 → 42', (_) async => expect(tc.echoNullableInt(42), 42));
+    testWidgets('int?: 0 → 0', (_) async => expect(tc.echoNullableInt(0), 0));
+    testWidgets(
+      'int?: large positive', (_) async => expect(tc.echoNullableInt(1000000), 1000000),
     );
     // Auto-NitroNullable: zero sentinel collision — ALL values work.
-    test(
-      'int?: -1 → -1 (auto-NitroNullable, no sentinel)',
-      () => expect(tc.echoNullableInt(-1), -1),
+    testWidgets(
+      'int?: -1 → -1 (auto-NitroNullable, no sentinel)', (_) async => expect(tc.echoNullableInt(-1), -1),
     );
-    test('int?: -9999 → -9999', () => expect(tc.echoNullableInt(-9999), -9999));
-    test(
-      'int?: Int64.min → Int64.min (was null sentinel — now safe)',
-      () => expect(
+    testWidgets('int?: -9999 → -9999', (_) async => expect(tc.echoNullableInt(-9999), -9999));
+    testWidgets(
+      'int?: Int64.min → Int64.min (was null sentinel — now safe)', (_) async => expect(
         tc.echoNullableInt(-9223372036854775808),
         equals(-9223372036854775808),
       ),
     );
 
-    test(
-      'double?: 1.5 → 1.5',
-      () => expect(tc.echoNullableDouble(1.5), closeTo(1.5, 1e-12)),
+    testWidgets(
+      'double?: 1.5 → 1.5', (_) async => expect(tc.echoNullableDouble(1.5), closeTo(1.5, 1e-12)),
     );
-    test('double?: 0.0 → 0.0', () => expect(tc.echoNullableDouble(0.0), 0.0));
-    test(
-      'double?: maxFinite',
-      () => expect(tc.echoNullableDouble(double.maxFinite), double.maxFinite),
+    testWidgets('double?: 0.0 → 0.0', (_) async => expect(tc.echoNullableDouble(0.0), 0.0));
+    testWidgets(
+      'double?: maxFinite', (_) async => expect(tc.echoNullableDouble(double.maxFinite), double.maxFinite),
     );
-    test(
-      'double?: infinity',
-      () => expect(tc.echoNullableDouble(double.infinity), double.infinity),
+    testWidgets(
+      'double?: infinity', (_) async => expect(tc.echoNullableDouble(double.infinity), double.infinity),
     );
-    test(
-      'double?: -infinity',
-      () => expect(
+    testWidgets(
+      'double?: -infinity', (_) async => expect(
         tc.echoNullableDouble(double.negativeInfinity),
         double.negativeInfinity,
       ),
     );
 
-    test('bool?: true → true', () => expect(tc.echoNullableBool(true), isTrue));
-    test(
-      'bool?: false → false',
-      () => expect(tc.echoNullableBool(false), isFalse),
+    testWidgets('bool?: true → true', (_) async => expect(tc.echoNullableBool(true), isTrue));
+    testWidgets(
+      'bool?: false → false', (_) async => expect(tc.echoNullableBool(false), isFalse),
     );
 
-    test(
-      'String?: "hi" → "hi"',
-      () => expect(tc.echoNullableString('hi'), 'hi'),
+    testWidgets(
+      'String?: "hi" → "hi"', (_) async => expect(tc.echoNullableString('hi'), 'hi'),
     );
-    test('String?: empty → empty', () => expect(tc.echoNullableString(''), ''));
-    test('String?: unicode', () => expect(tc.echoNullableString('日本語'), '日本語'));
+    testWidgets('String?: empty → empty', (_) async => expect(tc.echoNullableString(''), ''));
+    testWidgets('String?: unicode', (_) async => expect(tc.echoNullableString('日本語'), '日本語'));
   });
 
   group('§3 Nullable primitives — null paths', () {
-    test('int?: null → null', () => expect(tc.echoNullableInt(null), isNull));
-    test(
-      'double?: null → null',
-      () => expect(tc.echoNullableDouble(null), isNull),
+    testWidgets('int?: null → null', (_) async => expect(tc.echoNullableInt(null), isNull));
+    testWidgets(
+      'double?: null → null', (_) async => expect(tc.echoNullableDouble(null), isNull),
     );
-    test(
-      'bool?: null → null (fixed: Int3-state encoding carries null on all platforms)',
-      () {
+    testWidgets(
+      'bool?: null → null (fixed: Int3-state encoding carries null on all platforms)', (_) async {
         expect(tc.echoNullableBool(null), isNull);
       },
     );
-    test('String?: null → null or empty', () {
+    testWidgets('String?: null → null or empty', (_) async {
       final v = tc.echoNullableString(null);
       expect(v, anyOf(isNull, isEmpty));
     });
@@ -218,24 +198,20 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§4 Enum', () {
-    test('ok', () => expect(tc.echoStatus(TcStatus.ok), TcStatus.ok));
-    test('error', () => expect(tc.echoStatus(TcStatus.error), TcStatus.error));
-    test(
-      'pending',
-      () => expect(tc.echoStatus(TcStatus.pending), TcStatus.pending),
+    testWidgets('ok', (_) async => expect(tc.echoStatus(TcStatus.ok), TcStatus.ok));
+    testWidgets('error', (_) async => expect(tc.echoStatus(TcStatus.error), TcStatus.error));
+    testWidgets(
+      'pending', (_) async => expect(tc.echoStatus(TcStatus.pending), TcStatus.pending),
     );
 
-    test(
-      'nullable enum: ok → ok',
-      () => expect(tc.echoNullableStatus(TcStatus.ok), TcStatus.ok),
+    testWidgets(
+      'nullable enum: ok → ok', (_) async => expect(tc.echoNullableStatus(TcStatus.ok), TcStatus.ok),
     );
-    test(
-      'nullable enum: error → error',
-      () => expect(tc.echoNullableStatus(TcStatus.error), TcStatus.error),
+    testWidgets(
+      'nullable enum: error → error', (_) async => expect(tc.echoNullableStatus(TcStatus.error), TcStatus.error),
     );
-    test(
-      'nullable enum: null → null',
-      () => expect(tc.echoNullableStatus(null), isNull),
+    testWidgets(
+      'nullable enum: null → null', (_) async => expect(tc.echoNullableStatus(null), isNull),
     );
   });
 
@@ -244,27 +220,27 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§5 @HybridStruct', () {
-    test('origin (0,0,0)', () {
+    testWidgets('origin (0,0,0)', (_) async {
       final p = tc.echoPoint(TcPoint(x: 0, y: 0, z: 0));
       expect(p.x, 0.0);
       expect(p.y, 0.0);
       expect(p.z, 0.0);
     });
-    test('(1.5, -2.5, 3.0)', () {
+    testWidgets('(1.5, -2.5, 3.0)', (_) async {
       final p = tc.echoPoint(TcPoint(x: 1.5, y: -2.5, z: 3.0));
       expect(p.x, closeTo(1.5, 1e-12));
       expect(p.y, closeTo(-2.5, 1e-12));
       expect(p.z, closeTo(3.0, 1e-12));
     });
-    test('inf in z field', () {
+    testWidgets('inf in z field', (_) async {
       final p = tc.echoPoint(TcPoint(x: 0, y: 0, z: double.infinity));
       expect(p.z, double.infinity);
     });
-    test('NaN in x field', () {
+    testWidgets('NaN in x field', (_) async {
       final p = tc.echoPoint(TcPoint(x: double.nan, y: 0, z: 0));
       expect(p.x.isNaN, isTrue);
     });
-    test('very small values', () {
+    testWidgets('very small values', (_) async {
       final p = tc.echoPoint(TcPoint(x: 1e-300, y: -1e-300, z: 0));
       expect(p.x, closeTo(1e-300, 1e-310));
     });
@@ -275,7 +251,7 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§6 @HybridRecord', () {
-    test('basic round-trip', () {
+    testWidgets('basic round-trip', (_) async {
       final cfg = TcConfig(
         name: 'test',
         count: 7,
@@ -288,7 +264,7 @@ void main() {
       expect(r.enabled, isTrue);
       expect(r.threshold, closeTo(0.5, 1e-12));
     });
-    test('empty name, zero count', () {
+    testWidgets('empty name, zero count', (_) async {
       final r = tc.echoConfig(
         TcConfig(name: '', count: 0, enabled: false, threshold: 0),
       );
@@ -296,7 +272,7 @@ void main() {
       expect(r.count, 0);
       expect(r.enabled, isFalse);
     });
-    test('unicode name', () {
+    testWidgets('unicode name', (_) async {
       final r = tc.echoConfig(
         TcConfig(name: '設定 🔧', count: 1000000, enabled: true, threshold: 99.9),
       );
@@ -304,7 +280,7 @@ void main() {
       expect(r.count, 1000000);
       expect(r.threshold, closeTo(99.9, 1e-10));
     });
-    test('negative threshold', () {
+    testWidgets('negative threshold', (_) async {
       final r = tc.echoConfig(
         TcConfig(name: 'neg', count: -5, enabled: false, threshold: -3.14),
       );
@@ -319,25 +295,23 @@ void main() {
 
   group('§7 TypedData — zero-copy', () {
     // Uint8List
-    test(
-      'echoBytes: empty',
-      () => expect(tc.echoBytes(Uint8List(0)).length, 0),
+    testWidgets(
+      'echoBytes: empty', (_) async => expect(tc.echoBytes(Uint8List(0)).length, 0),
     );
-    test(
-      'echoBytes: [0,1,2,255]',
-      () => expect(tc.echoBytes(Uint8List.fromList([0, 1, 2, 255])), [
+    testWidgets(
+      'echoBytes: [0,1,2,255]', (_) async => expect(tc.echoBytes(Uint8List.fromList([0, 1, 2, 255])), [
         0,
         1,
         2,
         255,
       ]),
     );
-    test('echoBytes: 1 KB all-zeros', () {
+    testWidgets('echoBytes: 1 KB all-zeros', (_) async {
       final r = tc.echoBytes(Uint8List(1024));
       expect(r.length, 1024);
       expect(r.every((b) => b == 0), isTrue);
     });
-    test('echoBytes: 256 KB pattern', () {
+    testWidgets('echoBytes: 256 KB pattern', (_) async {
       final src = Uint8List.fromList(List.generate(262144, (i) => i & 0xFF));
       final r = tc.echoBytes(src);
       expect(r.length, src.length);
@@ -347,16 +321,15 @@ void main() {
     });
 
     // Float32List
-    test('echoFloats: [1.0, 2.0, 3.0]', () {
+    testWidgets('echoFloats: [1.0, 2.0, 3.0]', (_) async {
       final r = tc.echoFloats(Float32List.fromList([1.0, 2.0, 3.0]));
       expect(r[0], closeTo(1.0, 1e-6));
       expect(r[2], closeTo(3.0, 1e-6));
     });
-    test(
-      'echoFloats: empty',
-      () => expect(tc.echoFloats(Float32List(0)).length, 0),
+    testWidgets(
+      'echoFloats: empty', (_) async => expect(tc.echoFloats(Float32List(0)).length, 0),
     );
-    test('echoFloats: 10k elements', () {
+    testWidgets('echoFloats: 10k elements', (_) async {
       final src = Float32List.fromList(
         List.generate(10000, (i) => i.toDouble()),
       );
@@ -364,27 +337,26 @@ void main() {
     });
 
     // Float64List
-    test('echoFloat64s: [1.0, 2.0]', () {
+    testWidgets('echoFloat64s: [1.0, 2.0]', (_) async {
       final r = tc.echoFloat64s(Float64List.fromList([1.0, 2.0]));
       expect(r[0], closeTo(1.0, 1e-15));
       expect(r[1], closeTo(2.0, 1e-15));
     });
-    test('echoFloat64s: pi to 15 sig figs', () {
+    testWidgets('echoFloat64s: pi to 15 sig figs', (_) async {
       const pi = 3.14159265358979323846;
       final r = tc.echoFloat64s(Float64List.fromList([pi]));
       expect(r[0], closeTo(pi, 1e-15));
     });
 
     // Int32List
-    test('echoInt32s: [0, -1, 2147483647]', () {
+    testWidgets('echoInt32s: [0, -1, 2147483647]', (_) async {
       final r = tc.echoInt32s(Int32List.fromList([0, -1, 2147483647]));
       expect(r[0], 0);
       expect(r[1], -1);
       expect(r[2], 2147483647);
     });
-    test(
-      'echoInt32s: empty',
-      () => expect(tc.echoInt32s(Int32List(0)).length, 0),
+    testWidgets(
+      'echoInt32s: empty', (_) async => expect(tc.echoInt32s(Int32List(0)).length, 0),
     );
   });
 
@@ -536,7 +508,7 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§11 Properties', () {
-    test('precision: set/get int', () {
+    testWidgets('precision: set/get int', (_) async {
       tc.precision = 7;
       expect(tc.precision, 7);
       tc.precision = 0;
@@ -544,7 +516,7 @@ void main() {
       tc.precision = -1;
       expect(tc.precision, -1);
     });
-    test('tag: set/get String', () {
+    testWidgets('tag: set/get String', (_) async {
       tc.tag = 'hello';
       expect(tc.tag, 'hello');
       tc.tag = '';
@@ -552,23 +524,23 @@ void main() {
       tc.tag = '日本語 🔧';
       expect(tc.tag, '日本語 🔧');
     });
-    test('nullableRate: null', () {
+    testWidgets('nullableRate: null', (_) async {
       tc.nullableRate = null;
       expect(tc.nullableRate, isNull);
     });
-    test('nullableRate: 3.14', () {
+    testWidgets('nullableRate: 3.14', (_) async {
       tc.nullableRate = 3.14;
       expect(tc.nullableRate, closeTo(3.14, 1e-12));
     });
-    test('nullableRate: 0.0', () {
+    testWidgets('nullableRate: 0.0', (_) async {
       tc.nullableRate = 0.0;
       expect(tc.nullableRate, 0.0);
     });
-    test('nullableRate: infinity', () {
+    testWidgets('nullableRate: infinity', (_) async {
       tc.nullableRate = double.infinity;
       expect(tc.nullableRate, double.infinity);
     });
-    test('enabled: false → true → false', () {
+    testWidgets('enabled: false → true → false', (_) async {
       tc.enabled = false;
       expect(tc.enabled, isFalse);
       tc.enabled = true;
@@ -576,7 +548,7 @@ void main() {
       tc.enabled = false;
       expect(tc.enabled, isFalse);
     });
-    test('currentStatus: all values', () {
+    testWidgets('currentStatus: all values', (_) async {
       tc.currentStatus = TcStatus.ok;
       expect(tc.currentStatus, TcStatus.ok);
       tc.currentStatus = TcStatus.error;
@@ -702,11 +674,11 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§14 Error handling', () {
-    test('throwNative: throws HybridException', () {
+    testWidgets('throwNative: throws HybridException', (_) async {
       expect(() => tc.throwNative('boom'), throwsA(isA<HybridException>()));
     });
 
-    test('throwNative: exception carries message', () {
+    testWidgets('throwNative: exception carries message', (_) async {
       try {
         tc.throwNative('test error message');
         fail('should have thrown');
@@ -723,7 +695,7 @@ void main() {
       );
     });
 
-    test('throwNative: subsequent calls succeed after error', () {
+    testWidgets('throwNative: subsequent calls succeed after error', (_) async {
       try {
         tc.throwNative('x');
       } on HybridException catch (_) {}
@@ -747,7 +719,7 @@ void main() {
     // The generator automatically wraps nullable primitives in [1B hasValue][nB value].
     // Zero sentinel collisions — ALL values round-trip correctly.
 
-    test('FIXED: int? carries Int64.min (was null sentinel — now safe)', () {
+    testWidgets('FIXED: int? carries Int64.min (was null sentinel — now safe)', (_) async {
       const int64Min = -9223372036854775808;
       // Auto-NitroNullable: no collision, Int64.min is a real value.
       expect(
@@ -758,13 +730,13 @@ void main() {
       );
     });
 
-    test('FIXED: int? carries -1 and all negatives (zero collision)', () {
+    testWidgets('FIXED: int? carries -1 and all negatives (zero collision)', (_) async {
       expect(tc.echoNullableInt(-1), equals(-1));
       expect(tc.echoNullableInt(-9999), equals(-9999));
       expect(tc.echoNullableInt(null), isNull);
     });
 
-    test('FIXED: double? carries NaN as a real value (was null sentinel)', () {
+    testWidgets('FIXED: double? carries NaN as a real value (was null sentinel)', (_) async {
       // Auto-NitroNullable: NaN is now transportable without treating it as null.
       final result = tc.echoNullableDouble(double.nan);
       expect(
@@ -778,7 +750,7 @@ void main() {
 
     // Float32 precision loss: Dart passes Float64 values to Float32List.
     // The C bridge stores them as 32-bit floats, losing precision.
-    test('LIMITATION: Float32List precision loss vs Float64', () {
+    testWidgets('LIMITATION: Float32List precision loss vs Float64', (_) async {
       const highPrecision = 3.14159265358979323846; // ~15 significant digits
       final result = tc.echoFloats(Float32List.fromList([highPrecision]));
       // Float32 only has ~7 significant digits:
@@ -792,9 +764,8 @@ void main() {
     //   Kotlin decodes -1 → null → impl receives null → returns null →
     //   Kotlin encodes null → -1 → C reads Int32(-1) → int8_t(-1) → Dart null. ✓
     // The old jboolean approach (0/1 only) is completely replaced by Int (I) JNI descriptor.
-    test(
-      'FIXED (was Android limitation): bool? null correctly round-trips on all platforms',
-      () {
+    testWidgets(
+      'FIXED (was Android limitation): bool? null correctly round-trips on all platforms', (_) async {
         // Now passes on Android, iOS, and macOS.
         expect(
           tc.echoNullableBool(null),
@@ -808,9 +779,8 @@ void main() {
     // String fields in @HybridStruct are heap-copied on every call.
     // This is correct but different from @HybridRecord (which JSON-encodes once).
     // The test verifies behaviour is correct — the note documents the cost.
-    test(
-      'LIMITATION: @HybridStruct String fields heap-copy on each bridge call',
-      () {
+    testWidgets(
+      'LIMITATION: @HybridStruct String fields heap-copy on each bridge call', (_) async {
         // TcConfig IS a @HybridRecord (binary-encoded), but TcPoint is a struct.
         // Structs with String fields get strdup/free per call.
         // This test just verifies correctness; the limitation is PERFORMANCE, not correctness.
@@ -827,7 +797,7 @@ void main() {
     // echoNullableStatus(TcStatus.ok) where ok.rawValue == 0 is safe.
     // But if a native impl returned -1 rawValue as "no sentinel" → enum decodes ok=0.
     // Test that rawValue 0 (TcStatus.ok) is NOT confused with null.
-    test('LIMITATION: nullable enum ok(rawValue=0) correctly round-trips', () {
+    testWidgets('LIMITATION: nullable enum ok(rawValue=0) correctly round-trips', (_) async {
       // ok has rawValue 0. null uses -1. These are distinct.
       expect(
         tc.echoNullableStatus(TcStatus.ok),
@@ -840,9 +810,8 @@ void main() {
     // may complete out of order if the implementation doesn't preserve order.
     // The echo impl is stateless so this is safe, but heavy implementations
     // with shared state must use synchronisation.
-    test(
-      'LIMITATION: @nitroAsync order not guaranteed (stateless echo is safe)',
-      () async {
+    testWidgets(
+      'LIMITATION: @nitroAsync order not guaranteed (stateless echo is safe)', (_) async {
         // 10 rapid calls — results should all match, but order across Futures
         // depends on isolate scheduling.
         final futures = List.generate(10, (i) => tc.asyncInt(i));
@@ -900,13 +869,13 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§16 Stress & concurrency', () {
-    test('1000 sync echoInt calls in sequence', () {
+    testWidgets('1000 sync echoInt calls in sequence', (_) async {
       for (var i = 0; i < 1000; i++) {
         expect(tc.echoInt(i), i);
       }
     });
 
-    test('1000 sync echoString calls — no corruption', () {
+    testWidgets('1000 sync echoString calls — no corruption', (_) async {
       for (var i = 0; i < 1000; i++) {
         final s = 'str-$i';
         expect(tc.echoString(s), s);
@@ -921,7 +890,7 @@ void main() {
       }
     });
 
-    test('repeated TypedData calls — no memory leak (manual smoke test)', () {
+    testWidgets('repeated TypedData calls — no memory leak (manual smoke test)', (_) async {
       for (var i = 0; i < 100; i++) {
         final buf = Uint8List.fromList(List.generate(1024, (j) => j & 0xFF));
         final r = tc.echoBytes(buf);
@@ -931,7 +900,7 @@ void main() {
       }
     });
 
-    test('property set/get in tight loop — no corruption', () {
+    testWidgets('property set/get in tight loop — no corruption', (_) async {
       for (var i = 0; i < 500; i++) {
         tc.precision = i;
         expect(tc.precision, i);
@@ -957,14 +926,14 @@ void main() {
 
   group('§17 Additional TypedData types', () {
     group('Int8List (signed bytes)', () {
-      test('empty Int8List', () => expect(tc.echoInt8s(Int8List(0)).length, 0));
-      test('signed bytes: [-128, 0, 127]', () {
+      testWidgets('empty Int8List', (_) async => expect(tc.echoInt8s(Int8List(0)).length, 0));
+      testWidgets('signed bytes: [-128, 0, 127]', (_) async {
         final r = tc.echoInt8s(Int8List.fromList([-128, 0, 127]));
         expect(r[0], -128);
         expect(r[1], 0);
         expect(r[2], 127);
       });
-      test('1 KB Int8List round-trip', () {
+      testWidgets('1 KB Int8List round-trip', (_) async {
         final src = Int8List.fromList(
           List.generate(1024, (i) => (i % 256) - 128),
         );
@@ -973,17 +942,16 @@ void main() {
     });
 
     group('Int16List (16-bit integers)', () {
-      test(
-        'empty Int16List',
-        () => expect(tc.echoInt16s(Int16List(0)).length, 0),
+      testWidgets(
+        'empty Int16List', (_) async => expect(tc.echoInt16s(Int16List(0)).length, 0),
       );
-      test('Int16 values: [-32768, 0, 32767]', () {
+      testWidgets('Int16 values: [-32768, 0, 32767]', (_) async {
         final r = tc.echoInt16s(Int16List.fromList([-32768, 0, 32767]));
         expect(r[0], -32768);
         expect(r[1], 0);
         expect(r[2], 32767);
       });
-      test('500-element Int16List', () {
+      testWidgets('500-element Int16List', (_) async {
         final src = Int16List.fromList(List.generate(500, (i) => i * 65));
         expect(tc.echoInt16s(src).length, 500);
         expect(tc.echoInt16s(src)[0], 0);
@@ -991,11 +959,10 @@ void main() {
     });
 
     group('Int64List (64-bit integers)', () {
-      test(
-        'empty Int64List',
-        () => expect(tc.echoInt64s(Int64List(0)).length, 0),
+      testWidgets(
+        'empty Int64List', (_) async => expect(tc.echoInt64s(Int64List(0)).length, 0),
       );
-      test('Int64 boundary values', () {
+      testWidgets('Int64 boundary values', (_) async {
         const max64 = 9223372036854775807;
         const min64 = -9223372036854775808;
         final r = tc.echoInt64s(Int64List.fromList([min64, 0, max64]));
@@ -1003,7 +970,7 @@ void main() {
         expect(r[1], 0);
         expect(r[2], max64);
       });
-      test('100-element Int64List with varying signs', () {
+      testWidgets('100-element Int64List with varying signs', (_) async {
         final src = Int64List.fromList(
           List.generate(100, (i) => i.isEven ? i : -i),
         );
@@ -1244,7 +1211,7 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§22 Complex @HybridRecord (TcMeta)', () {
-    test('echoMeta: basic round-trip', () {
+    testWidgets('echoMeta: basic round-trip', (_) async {
       final m = TcMeta(version: 3, weight: 1.5, active: true, label: 'v3');
       final r = tc.echoMeta(m);
       expect(r.version, 3);
@@ -1253,7 +1220,7 @@ void main() {
       expect(r.label, 'v3');
     });
 
-    test('echoMeta: zero/empty values', () {
+    testWidgets('echoMeta: zero/empty values', (_) async {
       final r = tc.echoMeta(
         TcMeta(version: 0, weight: 0.0, active: false, label: ''),
       );
@@ -1263,7 +1230,7 @@ void main() {
       expect(r.label, '');
     });
 
-    test('echoMeta: unicode label', () {
+    testWidgets('echoMeta: unicode label', (_) async {
       final r = tc.echoMeta(
         TcMeta(version: 99, weight: -3.14, active: true, label: '🌍 世界'),
       );
@@ -1271,7 +1238,7 @@ void main() {
       expect(r.weight, closeTo(-3.14, 1e-12));
     });
 
-    test('echoMeta: large version number', () {
+    testWidgets('echoMeta: large version number', (_) async {
       const big = 9223372036854775807;
       final r = tc.echoMeta(
         TcMeta(version: big, weight: 0.0, active: false, label: 'max'),
@@ -1323,7 +1290,7 @@ void main() {
 
   group('§23 NitroNullable — collision-free library types', () {
     group('NitroNullableInt (no sentinel collision for any int64)', () {
-      test('round-trips non-null positive', () {
+      testWidgets('round-trips non-null positive', (_) async {
         final r = tc.echoNullableIntSafe(
           NitroNullableInt(hasValue: true, value: 42),
         );
@@ -1331,7 +1298,7 @@ void main() {
         expect(r.hasValue, isTrue);
       });
 
-      test('round-trips null (hasValue=false)', () {
+      testWidgets('round-trips null (hasValue=false)', (_) async {
         final r = tc.echoNullableIntSafe(
           NitroNullableInt(hasValue: false, value: 0),
         );
@@ -1340,14 +1307,14 @@ void main() {
       });
 
       // These WOULD collide with old int? sentinel (-1 / Int64.min):
-      test('round-trips -1 safely (was sentinel — now safe)', () {
+      testWidgets('round-trips -1 safely (was sentinel — now safe)', (_) async {
         final r = tc.echoNullableIntSafe(
           NitroNullableInt(hasValue: true, value: -1),
         );
         expect(r.nullable, -1); // -1 is a real value, not null
       });
 
-      test('round-trips Int64.min safely (was last sentinel — now safe)', () {
+      testWidgets('round-trips Int64.min safely (was last sentinel — now safe)', (_) async {
         const int64Min = -9223372036854775808;
         final r = tc.echoNullableIntSafe(
           NitroNullableInt(hasValue: true, value: int64Min),
@@ -1355,7 +1322,7 @@ void main() {
         expect(r.nullable, int64Min);
       });
 
-      test('Dart extension: fromNullable helper', () {
+      testWidgets('Dart extension: fromNullable helper', (_) async {
         final wrapped = NitroNullableInt.fromNullable(-5);
         expect(wrapped.hasValue, isTrue);
         expect(wrapped.nullable, -5);
@@ -1367,14 +1334,14 @@ void main() {
     });
 
     group('NitroNullableDouble (no sentinel collision for any double)', () {
-      test('round-trips non-null value', () {
+      testWidgets('round-trips non-null value', (_) async {
         final r = tc.echoNullableDoubleSafe(
           NitroNullableDouble(hasValue: true, value: 3.14),
         );
         expect(r.nullable, closeTo(3.14, 1e-12));
       });
 
-      test('round-trips null', () {
+      testWidgets('round-trips null', (_) async {
         final r = tc.echoNullableDoubleSafe(
           NitroNullableDouble(hasValue: false, value: 0),
         );
@@ -1382,21 +1349,21 @@ void main() {
       });
 
       // These WOULD collide with old double? NaN sentinel:
-      test('round-trips NaN safely (was sentinel — now safe)', () {
+      testWidgets('round-trips NaN safely (was sentinel — now safe)', (_) async {
         final r = tc.echoNullableDoubleSafe(
           NitroNullableDouble(hasValue: true, value: double.nan),
         );
         expect(r.nullable!.isNaN, isTrue); // NaN is a real value, not null
       });
 
-      test('round-trips infinity safely', () {
+      testWidgets('round-trips infinity safely', (_) async {
         final r = tc.echoNullableDoubleSafe(
           NitroNullableDouble(hasValue: true, value: double.infinity),
         );
         expect(r.nullable, double.infinity);
       });
 
-      test('Dart extension: fromNullable', () {
+      testWidgets('Dart extension: fromNullable', (_) async {
         expect(
           NitroNullableDouble.fromNullable(2.71).nullable,
           closeTo(2.71, 1e-12),
@@ -1406,23 +1373,22 @@ void main() {
     });
 
     group('NitroNullableBool (identical behavior on all platforms)', () {
-      test('round-trips true', () {
+      testWidgets('round-trips true', (_) async {
         final r = tc.echoNullableBoolSafe(
           NitroNullableBool(hasValue: true, value: true),
         );
         expect(r.nullable, isTrue);
       });
 
-      test('round-trips false', () {
+      testWidgets('round-trips false', (_) async {
         final r = tc.echoNullableBoolSafe(
           NitroNullableBool(hasValue: true, value: false),
         );
         expect(r.nullable, isFalse);
       });
 
-      test(
-        'round-trips null — works on ALL platforms without jboolean workaround',
-        () {
+      testWidgets(
+        'round-trips null — works on ALL platforms without jboolean workaround', (_) async {
           final r = tc.echoNullableBoolSafe(
             NitroNullableBool(hasValue: false, value: false),
           );
@@ -1433,14 +1399,14 @@ void main() {
         },
       );
 
-      test('Dart extension: fromNullable', () {
+      testWidgets('Dart extension: fromNullable', (_) async {
         expect(NitroNullableBool.fromNullable(true).nullable, isTrue);
         expect(NitroNullableBool.fromNullable(false).nullable, isFalse);
         expect(NitroNullableBool.fromNullable(null).nullable, isNull);
       });
     });
 
-    test('toNitroNullable() extension on Dart nullable types', () {
+    testWidgets('toNitroNullable() extension on Dart nullable types', (_) async {
       // Ergonomic conversion using typed extensions.
       int? negOne = -1;
       expect(negOne.toNitroNullable().nullable, -1);
@@ -1461,7 +1427,7 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§24 Map types', () {
-    test('Map<String, int>: round-trips with all values', () {
+    testWidgets('Map<String, int>: round-trips with all values', (_) async {
       final m = tc.echoIntMap({
         'a': 1,
         'b': -1,
@@ -1474,7 +1440,7 @@ void main() {
       expect(m['big'], 9007199254740991);
     });
 
-    test('Map<String, String>: preserves keys and values', () {
+    testWidgets('Map<String, String>: preserves keys and values', (_) async {
       final m = tc.echoStringMap({
         'hello': 'world',
         'emoji': '🚀',
@@ -1485,16 +1451,15 @@ void main() {
       expect(m['empty'], '');
     });
 
-    test('Map<String, double>: finite values round-trip', () {
+    testWidgets('Map<String, double>: finite values round-trip', (_) async {
       final m = tc.echoDoubleMap({'pi': 3.14159, 'e': 2.71828, 'neg': -2.5});
       expect(m['pi'], closeTo(3.14159, 1e-12));
       expect(m['e'], closeTo(2.71828, 1e-12));
       expect(m['neg'], closeTo(-2.5, 1e-12));
     });
 
-    test(
-      'FIXED: Map<String, double> now carries NaN and Infinity via sentinel encoding',
-      () {
+    testWidgets(
+      'FIXED: Map<String, double> now carries NaN and Infinity via sentinel encoding', (_) async {
         // #3: Generator emits _nitroEncodeDoubleMap/_nitroDecodeDoubleMap helpers that
         // convert NaN ↔ "__NaN__", +Infinity ↔ "__Inf__", -Infinity ↔ "__NInf__".
         // These values now round-trip correctly without throwing.
@@ -1519,19 +1484,19 @@ void main() {
       },
     );
 
-    test('Map<String, bool>: true and false values', () {
+    testWidgets('Map<String, bool>: true and false values', (_) async {
       final m = tc.echoBoolMap({'yes': true, 'no': false, 'maybe': true});
       expect(m['yes'], isTrue);
       expect(m['no'], isFalse);
       expect(m['maybe'], isTrue);
     });
 
-    test('empty map round-trips', () {
+    testWidgets('empty map round-trips', (_) async {
       expect(tc.echoIntMap({}), isEmpty);
       expect(tc.echoStringMap({}), isEmpty);
     });
 
-    test('LIMITATION: Map<String, @HybridRecord> not type-safe', () {
+    testWidgets('LIMITATION: Map<String, @HybridRecord> not type-safe', (_) async {
       // echoConfigMap uses Any? — type info is erased on the Kotlin bridge.
       // Use List<TcConfig> or Map<String, String> as workaround.
       // This test documents the limitation without asserting correctness.
@@ -1549,7 +1514,7 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§25 @HybridRecord with enum field', () {
-    test('echoPacket: round-trips all fields including enum', () {
+    testWidgets('echoPacket: round-trips all fields including enum', (_) async {
       final p = tc.echoPacket(
         TcPacket(name: 'ping', sequence: 42, status: TcStatus.ok, valid: true),
       );
@@ -1559,7 +1524,7 @@ void main() {
       expect(p.valid, isTrue);
     });
 
-    test('echoPacket: error status', () {
+    testWidgets('echoPacket: error status', (_) async {
       final p = tc.echoPacket(
         TcPacket(
           name: 'fail',
@@ -1573,7 +1538,7 @@ void main() {
       expect(p.valid, isFalse);
     });
 
-    test('echoPacket: all enum variants', () {
+    testWidgets('echoPacket: all enum variants', (_) async {
       for (final s in TcStatus.values) {
         final p = tc.echoPacket(
           TcPacket(
@@ -1587,7 +1552,7 @@ void main() {
       }
     });
 
-    test('echoPacket: unicode name', () {
+    testWidgets('echoPacket: unicode name', (_) async {
       final p = tc.echoPacket(
         TcPacket(
           name: 'paquète_🎉',
@@ -1607,7 +1572,7 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§26 Nullable struct (TcPoint?)', () {
-    test('echoNullablePoint: non-null value round-trips', () {
+    testWidgets('echoNullablePoint: non-null value round-trips', (_) async {
       final p = tc.echoNullablePoint(TcPoint(x: 1.5, y: -2.0, z: 3.0));
       expect(p, isNotNull);
       expect(p!.x, closeTo(1.5, 1e-12));
@@ -1615,11 +1580,11 @@ void main() {
       expect(p.z, closeTo(3.0, 1e-12));
     });
 
-    test('echoNullablePoint: null returns null', () {
+    testWidgets('echoNullablePoint: null returns null', (_) async {
       expect(tc.echoNullablePoint(null), isNull);
     });
 
-    test('echoNullablePoint: origin', () {
+    testWidgets('echoNullablePoint: origin', (_) async {
       final p = tc.echoNullablePoint(TcPoint(x: 0, y: 0, z: 0));
       expect(p!.x, 0.0);
       expect(p.y, 0.0);
@@ -1736,7 +1701,7 @@ void main() {
 
   // ── #2 Nullable @HybridRecord param/return ────────────────────────────────
   group('§30.2 Nullable @HybridRecord (TcConfig?)', () {
-    test('echoNullableConfig: non-null round-trips', () {
+    testWidgets('echoNullableConfig: non-null round-trips', (_) async {
       final cfg = TcConfig(
         name: 'test',
         count: 5,
@@ -1751,14 +1716,14 @@ void main() {
       expect(r.threshold, closeTo(1.5, 1e-12));
     });
 
-    test('echoNullableConfig: null → null', () {
+    testWidgets('echoNullableConfig: null → null', (_) async {
       expect(tc.echoNullableConfig(null), isNull);
     });
   });
 
   // ── #3 Nested @HybridRecord ───────────────────────────────────────────────
   group('§30.3 Nested @HybridRecord (TcNested)', () {
-    test('echoNested: all fields including nested TcConfig', () {
+    testWidgets('echoNested: all fields including nested TcConfig', (_) async {
       final inner = TcConfig(
         name: 'inner',
         count: 7,
@@ -1775,7 +1740,7 @@ void main() {
       expect(r.config.threshold, closeTo(3.14, 1e-12));
     });
 
-    test('echoNested: unicode label and large version', () {
+    testWidgets('echoNested: unicode label and large version', (_) async {
       final inner = TcConfig(
         name: 'x',
         count: 0,
@@ -1813,7 +1778,7 @@ void main() {
 
   // ── #5 NitroNullable inside @HybridRecord field ───────────────────────────
   group('§30.5 NitroNullable inside @HybridRecord (TcNullableWrapper)', () {
-    test('echoNullableWrapper: non-null values', () {
+    testWidgets('echoNullableWrapper: non-null values', (_) async {
       final w = TcNullableWrapper(
         count: NitroNullableInt.fromNullable(42),
         rate: NitroNullableDouble.fromNullable(3.14),
@@ -1825,7 +1790,7 @@ void main() {
       expect(r.name, 'test');
     });
 
-    test('echoNullableWrapper: null values inside record', () {
+    testWidgets('echoNullableWrapper: null values inside record', (_) async {
       final w = TcNullableWrapper(
         count: NitroNullableInt.fromNullable(null),
         rate: NitroNullableDouble.fromNullable(null),
@@ -1836,9 +1801,8 @@ void main() {
       expect(r.rate.nullable, isNull);
     });
 
-    test(
-      'echoNullableWrapper: sentinel values (Int64.min, NaN) work correctly',
-      () {
+    testWidgets(
+      'echoNullableWrapper: sentinel values (Int64.min, NaN) work correctly', (_) async {
         // NitroNullable carries these without treating them as null.
         final w = TcNullableWrapper(
           count: NitroNullableInt(
@@ -1905,7 +1869,7 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§29 @HybridRecord with TypedData fields', () {
-    test('echoDataRecord: Uint8List round-trips', () {
+    testWidgets('echoDataRecord: Uint8List round-trips', (_) async {
       final bytes = Uint8List.fromList([0, 1, 2, 127, 255]);
       final r = tc.echoDataRecord(
         TcDataRecord(
@@ -1918,7 +1882,7 @@ void main() {
       expect(r.bytes, equals(bytes));
     });
 
-    test('echoDataRecord: Int32List round-trips', () {
+    testWidgets('echoDataRecord: Int32List round-trips', (_) async {
       final values = Int32List.fromList([-2147483648, -1, 0, 1, 2147483647]);
       final r = tc.echoDataRecord(
         TcDataRecord(
@@ -1931,7 +1895,7 @@ void main() {
       expect(r.values, equals(values));
     });
 
-    test('echoDataRecord: Float64List round-trips', () {
+    testWidgets('echoDataRecord: Float64List round-trips', (_) async {
       final scores = Float64List.fromList([0.0, 1.5, -2.718, double.maxFinite]);
       final r = tc.echoDataRecord(
         TcDataRecord(
@@ -1947,7 +1911,7 @@ void main() {
       expect(r.scores[3], double.maxFinite);
     });
 
-    test('echoDataRecord: all fields together', () {
+    testWidgets('echoDataRecord: all fields together', (_) async {
       final bytes = Uint8List.fromList(List.generate(100, (i) => i % 256));
       final values = Int32List.fromList(List.generate(50, (i) => i * -1));
       final scores = Float64List.fromList([1.1, 2.2, 3.3]);
@@ -1965,7 +1929,7 @@ void main() {
       expect(r.label, 'hello-§29');
     });
 
-    test('echoDataRecord: empty arrays round-trip', () {
+    testWidgets('echoDataRecord: empty arrays round-trip', (_) async {
       final r = tc.echoDataRecord(
         TcDataRecord(
           bytes: Uint8List(0),
@@ -1979,7 +1943,7 @@ void main() {
       expect(r.scores, isEmpty);
     });
 
-    test('echoDataRecord: large payload (1 KB bytes + 1K int32 elements)', () {
+    testWidgets('echoDataRecord: large payload (1 KB bytes + 1K int32 elements)', (_) async {
       final bytes = Uint8List.fromList(List.generate(1024, (i) => i % 256));
       final values = Int32List.fromList(List.generate(1000, (i) => i));
       final r = tc.echoDataRecord(
@@ -1996,7 +1960,7 @@ void main() {
       expect(r.values[999], 999);
     });
 
-    test('echoDataRecord: label preserves unicode alongside TypedData', () {
+    testWidgets('echoDataRecord: label preserves unicode alongside TypedData', (_) async {
       final r = tc.echoDataRecord(
         TcDataRecord(
           bytes: Uint8List.fromList([0xDE, 0xAD, 0xBE, 0xEF]),
@@ -2095,7 +2059,7 @@ void main() {
 
   // ── #3 FIXED: Map<String, double> NaN/Infinity via sentinel encoding ──────
   group('§31.1 Map<String, double> special values (NaN/Infinity — #3 fix)', () {
-    test('All special double values round-trip through Map bridge', () {
+    testWidgets('All special double values round-trip through Map bridge', (_) async {
       final input = {
         'nan': double.nan,
         'inf': double.infinity,
@@ -2113,14 +2077,14 @@ void main() {
       expect(result['pi'], closeTo(3.14159265358979, 1e-12));
     });
 
-    test('Mixed map with NaN and normal values', () {
+    testWidgets('Mixed map with NaN and normal values', (_) async {
       final m = tc.echoDoubleMap({'a': 1.5, 'b': double.nan, 'c': -2.0});
       expect(m['a'], closeTo(1.5, 1e-12));
       expect(m['b']!.isNaN, isTrue);
       expect(m['c'], closeTo(-2.0, 1e-12));
     });
 
-    test('Empty double map still works', () {
+    testWidgets('Empty double map still works', (_) async {
       expect(tc.echoDoubleMap({}), isEmpty);
     });
   });
@@ -2129,7 +2093,7 @@ void main() {
   group(
     '§31.2 Map<String, @HybridRecord> type safety (#2 — toJson/fromJson)',
     () {
-      test('TcConfig.toJson() / fromJson() round-trip', () {
+      testWidgets('TcConfig.toJson() / fromJson() round-trip', (_) async {
         // The generated Kotlin data class now has toJson/fromJson.
         // This allows Map<String, TcConfig> to be used in bridges.
         // Verify via echoStringMap of JSON-encoded records.
@@ -2147,7 +2111,7 @@ void main() {
         expect(nested.config.enabled, isTrue);
       });
 
-      test('Nested record with edge-case values', () {
+      testWidgets('Nested record with edge-case values', (_) async {
         final cfg = TcConfig(
           name: '',
           count: 0,
@@ -2170,7 +2134,7 @@ void main() {
       // TcNested.config: TcConfig is a @HybridRecord field — already covers #3.
       // @HybridStruct (TcPoint) embedded in a @HybridRecord would need a new type.
       // Testing the nested @HybridRecord path which exercises struct-in-record codec.
-      test('echoNested carries TcConfig (struct-like record) correctly', () {
+      testWidgets('echoNested carries TcConfig (struct-like record) correctly', (_) async {
         final inner = TcConfig(
           name: 'test-struct',
           count: 99,
@@ -2187,7 +2151,7 @@ void main() {
         expect(r.config.threshold, closeTo(2.718, 1e-12));
       });
 
-      test('Nested record round-trips 100 times without corruption', () {
+      testWidgets('Nested record round-trips 100 times without corruption', (_) async {
         for (var i = 0; i < 100; i++) {
           final cfg = TcConfig(
             name: 'item-$i',
@@ -2227,7 +2191,7 @@ void main() {
       }
     });
 
-    test('echoMeta encode/decode 1000 times — no allocation regression', () {
+    testWidgets('echoMeta encode/decode 1000 times — no allocation regression', (_) async {
       for (var i = 0; i < 1000; i++) {
         final r = tc.echoMeta(
           TcMeta(version: i, weight: i * 0.01, active: i.isEven, label: 'tls'),
@@ -2301,9 +2265,8 @@ void main() {
 
     // Note: Timeout functionality is tested at the generator level (spec_extractor_test).
     // Integration test would require a native function that deliberately takes too long.
-    test(
-      'Timeout infrastructure: @NitroAsync annotation accepts timeout parameter',
-      () {
+    testWidgets(
+      'Timeout infrastructure: @NitroAsync annotation accepts timeout parameter', (_) async {
         // This test just documents that the feature exists at the API level.
         // The @NitroAsync(timeout: 5000) annotation is processed by the spec extractor
         // and emits withTimeout(5000L) in Kotlin bridge methods.
@@ -2438,7 +2401,7 @@ void main() {
 
   // ── #5: @HybridStruct embedded in @HybridRecord ───────────────────────────
   group('§32.1 @HybridStruct in @HybridRecord — TcStructHolder (#5)', () {
-    test('echoStructHolder: label, origin (TcPoint), radius round-trip', () {
+    testWidgets('echoStructHolder: label, origin (TcPoint), radius round-trip', (_) async {
       final holder = TcStructHolder(
         label: 'sphere-alpha',
         origin: TcPoint(x: 1.5, y: -2.0, z: 3.14),
@@ -2452,7 +2415,7 @@ void main() {
       expect(r.radius, closeTo(0.5, 1e-9));
     });
 
-    test('echoStructHolder: struct field with NaN/Infinity coords', () {
+    testWidgets('echoStructHolder: struct field with NaN/Infinity coords', (_) async {
       final r = tc.echoStructHolder(
         TcStructHolder(
           label: 'inf-origin',
@@ -2469,7 +2432,7 @@ void main() {
       expect(r.origin.z, double.negativeInfinity);
     });
 
-    test('echoStructHolder: default-value origin (0,0,0)', () {
+    testWidgets('echoStructHolder: default-value origin (0,0,0)', (_) async {
       final r = tc.echoStructHolder(
         TcStructHolder(
           label: 'origin',
@@ -2481,7 +2444,7 @@ void main() {
       expect(r.radius, 0.0);
     });
 
-    test('echoStructHolder: large radius and negative coords', () {
+    testWidgets('echoStructHolder: large radius and negative coords', (_) async {
       final r = tc.echoStructHolder(
         TcStructHolder(
           label: 'big',
@@ -2493,7 +2456,7 @@ void main() {
       expect(r.radius, closeTo(1e12, 1.0));
     });
 
-    test('echoStructHolder: 100 round-trips without corruption', () {
+    testWidgets('echoStructHolder: 100 round-trips without corruption', (_) async {
       for (var i = 0; i < 100; i++) {
         final r = tc.echoStructHolder(
           TcStructHolder(
@@ -2912,7 +2875,7 @@ void main() {
 
   // ── #7: Map binary encoding ────────────────────────────────────────────────
   group('§32.4 Map binary encoding — all special values (#7)', () {
-    test('Map<String, double>: NaN, +Inf, -Inf, normal values via binary', () {
+    testWidgets('Map<String, double>: NaN, +Inf, -Inf, normal values via binary', (_) async {
       final m = tc.echoDoubleMap({
         'nan': double.nan,
         'inf': double.infinity,
@@ -2938,7 +2901,7 @@ void main() {
       expect(m['zero'], 0.0);
     });
 
-    test('Map<String, int>: large int64 values via binary', () {
+    testWidgets('Map<String, int>: large int64 values via binary', (_) async {
       const bigPos = 9007199254740993; // beyond JSON 2^53 limit
       const bigNeg = -9007199254740993;
       final m = tc.echoIntMap({'big': bigPos, 'neg': bigNeg, 'zero': 0});
@@ -2951,7 +2914,7 @@ void main() {
       expect(m['zero'], 0);
     });
 
-    test('Map<String, int>: Int64.min/max round-trip', () {
+    testWidgets('Map<String, int>: Int64.min/max round-trip', (_) async {
       const min64 = -9223372036854775808; // Int64.min
       final m = tc.echoIntMap({'min': min64, 'max': 9223372036854775807});
       expect(
@@ -2961,14 +2924,14 @@ void main() {
       );
     });
 
-    test('Map<String, bool>: mixed true/false', () {
+    testWidgets('Map<String, bool>: mixed true/false', (_) async {
       final m = tc.echoBoolMap({'t': true, 'f': false, 't2': true});
       expect(m['t'], isTrue);
       expect(m['f'], isFalse);
       expect(m['t2'], isTrue);
     });
 
-    test('Map<String, String>: unicode keys and values', () {
+    testWidgets('Map<String, String>: unicode keys and values', (_) async {
       final m = tc.echoStringMap({
         'emoji': '🚀🌍',
         'cjk': '日本語',
@@ -2979,7 +2942,7 @@ void main() {
       expect(m['arabic'], 'مرحبا');
     });
 
-    test('Large map: 500 entries via binary', () {
+    testWidgets('Large map: 500 entries via binary', (_) async {
       final input = Map.fromEntries(
         List.generate(500, (i) => MapEntry('key$i', i)),
       );
@@ -2989,7 +2952,7 @@ void main() {
       expect(result['key499'], 499);
     });
 
-    test('Empty maps via binary', () {
+    testWidgets('Empty maps via binary', (_) async {
       expect(tc.echoIntMap({}), isEmpty);
       expect(tc.echoDoubleMap({}), isEmpty);
       expect(tc.echoBoolMap({}), isEmpty);
@@ -3169,37 +3132,37 @@ void main() {
   });
 
   group('§35.2 List<bool> and List<TcPoint>', () {
-    test('echoListBool: empty list', () async {
+    testWidgets('echoListBool: empty list', (_) async {
       expect(await tc.echoListBool([]), isEmpty);
     });
 
-    test('echoListBool: all true', () async {
+    testWidgets('echoListBool: all true', (_) async {
       final result = await tc.echoListBool([true, true, true]);
       expect(result, [true, true, true]);
     });
 
-    test('echoListBool: all false', () async {
+    testWidgets('echoListBool: all false', (_) async {
       final result = await tc.echoListBool([false, false, false]);
       expect(result, [false, false, false]);
     });
 
-    test('echoListBool: alternating true/false', () async {
+    testWidgets('echoListBool: alternating true/false', (_) async {
       final input = [true, false, true, false, true];
       final result = await tc.echoListBool(input);
       expect(result, input);
     });
 
-    test('echoListBool: 100 random booleans preserve order', () async {
+    testWidgets('echoListBool: 100 random booleans preserve order', (_) async {
       final input = List.generate(100, (i) => i % 3 == 0);
       final result = await tc.echoListBool(input);
       expect(result, input);
     });
 
-    test('echoPointList: empty list', () async {
+    testWidgets('echoPointList: empty list', (_) async {
       expect(await tc.echoPointList([]), isEmpty);
     });
 
-    test('echoPointList: single TcPoint round-trips correctly', () async {
+    testWidgets('echoPointList: single TcPoint round-trips correctly', (_) async {
       final p = TcPoint(x: 1.0, y: 2.0, z: 3.0);
       final result = await tc.echoPointList([p]);
       expect(result, hasLength(1));
@@ -3208,7 +3171,7 @@ void main() {
       expect(result[0].z, 3.0);
     });
 
-    test('echoPointList: multiple TcPoints preserve order', () async {
+    testWidgets('echoPointList: multiple TcPoints preserve order', (_) async {
       final input = [
         TcPoint(x: 0.0, y: 0.0, z: 0.0),
         TcPoint(x: 1.5, y: -2.5, z: 3.14),
@@ -3221,7 +3184,7 @@ void main() {
       expect(result[2].x, double.maxFinite);
     });
 
-    test('echoPointList: NaN and infinity in TcPoint fields', () async {
+    testWidgets('echoPointList: NaN and infinity in TcPoint fields', (_) async {
       final input = [
         TcPoint(x: double.nan, y: double.infinity, z: double.negativeInfinity),
       ];
@@ -3236,7 +3199,7 @@ void main() {
       expect(result[0].z, double.negativeInfinity);
     });
 
-    test('echoPointList: 50 points with sequential values', () async {
+    testWidgets('echoPointList: 50 points with sequential values', (_) async {
       final input = List.generate(
         50,
         (i) => TcPoint(x: i.toDouble(), y: -i.toDouble(), z: i * 0.5),
@@ -3252,13 +3215,13 @@ void main() {
   });
 
   group('§35.3 @NitroNativeAsync with typed returns', () {
-    test('nativeAsyncInt: echo round-trip', () async {
+    testWidgets('nativeAsyncInt: echo round-trip', (_) async {
       expect(await tc.nativeAsyncInt(42), 42);
       expect(await tc.nativeAsyncInt(-1), -1);
       expect(await tc.nativeAsyncInt(0), 0);
     });
 
-    test('nativeAsyncInt: Int64 boundary values', () async {
+    testWidgets('nativeAsyncInt: Int64 boundary values', (_) async {
       const maxInt = 9223372036854775807;
       const minInt = -9223372036854775808;
       expect(
@@ -3273,12 +3236,12 @@ void main() {
       );
     });
 
-    test('nativeAsyncDouble: echo round-trip', () async {
+    testWidgets('nativeAsyncDouble: echo round-trip', (_) async {
       expect(await tc.nativeAsyncDouble(3.14), closeTo(3.14, 1e-12));
       expect(await tc.nativeAsyncDouble(0.0), 0.0);
     });
 
-    test('nativeAsyncDouble: NaN and infinity', () async {
+    testWidgets('nativeAsyncDouble: NaN and infinity', (_) async {
       expect(
         (await tc.nativeAsyncDouble(double.nan)).isNaN,
         isTrue,
@@ -3291,24 +3254,23 @@ void main() {
       );
     });
 
-    test('nativeAsyncBool: echo round-trip', () async {
+    testWidgets('nativeAsyncBool: echo round-trip', (_) async {
       expect(await tc.nativeAsyncBool(true), isTrue);
       expect(await tc.nativeAsyncBool(false), isFalse);
     });
 
-    test('nativeAsyncString: echo round-trip', () async {
+    testWidgets('nativeAsyncString: echo round-trip', (_) async {
       expect(await tc.nativeAsyncString('hello'), 'hello');
       expect(await tc.nativeAsyncString(''), '');
     });
 
-    test('nativeAsyncString: unicode and special characters', () async {
+    testWidgets('nativeAsyncString: unicode and special characters', (_) async {
       const s = 'こんにちは 🚀 <>&"\'';
       expect(await tc.nativeAsyncString(s), s);
     });
 
-    test(
-      'nativeAsyncInt/Double/Bool/String: parallel calls do not interfere',
-      () async {
+    testWidgets(
+      'nativeAsyncInt/Double/Bool/String: parallel calls do not interfere', (_) async {
         final results = await Future.wait([
           tc.nativeAsyncInt(100),
           tc.nativeAsyncDouble(1.5),
@@ -4580,7 +4542,7 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§43 Multi-instance dispatch (Point 13)', () {
-    test('singleton instance still works after Point 13 changes', () {
+    testWidgets('singleton instance still works after Point 13 changes', (_) async {
       // Basic regression: the existing singleton must still work.
       expect(tc.echoInt(42), 42);
       expect(tc.echoDouble(3.14), closeTo(3.14, 1e-10));
@@ -4588,14 +4550,14 @@ void main() {
       expect(tc.echoString('hello'), 'hello');
     });
 
-    test('same key returns the same cached instance', () {
+    testWidgets('same key returns the same cached instance', (_) async {
       final a = NitroTypeCoverage.getInstance('test-key-cache');
       final b = NitroTypeCoverage.getInstance('test-key-cache');
       expect(identical(a, b), isTrue);
       a.dispose();
     });
 
-    test('two independent instances coexist without interfering', () {
+    testWidgets('two independent instances coexist without interfering', (_) async {
       final tc2 = NitroTypeCoverage.getInstance('tc2-coexist');
       // Both instances should produce correct results independently.
       expect(tc.echoInt(1), 1);
@@ -4605,7 +4567,7 @@ void main() {
       tc2.dispose();
     });
 
-    test('three concurrent instances all echo correctly', () {
+    testWidgets('three concurrent instances all echo correctly', (_) async {
       final a = NitroTypeCoverage.getInstance('concurrent-a');
       final b = NitroTypeCoverage.getInstance('concurrent-b');
       final c = NitroTypeCoverage.getInstance('concurrent-c');
@@ -4621,7 +4583,7 @@ void main() {
       c.dispose();
     });
 
-    test('dispose() removes key from registry; other instances unaffected', () {
+    testWidgets('dispose() removes key from registry; other instances unaffected', (_) async {
       final tc2 = NitroTypeCoverage.getInstance('tc2-dispose-test');
       // tc2 works before disposal.
       expect(tc2.echoInt(99), 99);
@@ -4630,7 +4592,7 @@ void main() {
       expect(tc.echoInt(42), 42);
     });
 
-    test('getInstance after dispose gives a fresh instance with new instanceId', () {
+    testWidgets('getInstance after dispose gives a fresh instance with new instanceId', (_) async {
       const key = 'fresh-after-dispose';
       final first = NitroTypeCoverage.getInstance(key);
       expect(first.echoInt(1), 1);
@@ -4641,7 +4603,7 @@ void main() {
       second.dispose();
     });
 
-    test('multi-instance int ops do not bleed across instances', () {
+    testWidgets('multi-instance int ops do not bleed across instances', (_) async {
       final tc2 = NitroTypeCoverage.getInstance('tc2-int-ops');
       // Both call echoInt with different values simultaneously.
       final r1 = tc.echoInt(111);
@@ -4651,7 +4613,7 @@ void main() {
       tc2.dispose();
     });
 
-    test('multi-instance bool ops do not interfere', () {
+    testWidgets('multi-instance bool ops do not interfere', (_) async {
       final tc2 = NitroTypeCoverage.getInstance('tc2-bool-ops');
       expect(tc.echoBool(true), isTrue);
       expect(tc2.echoBool(false), isFalse);
@@ -4690,20 +4652,20 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§46a NitroOpt* sync int? — NitroOptInt64 (9-byte packed struct)', () {
-    test('null → null (hasValue=0)', () => expect(tc.echoNullableInt(null), isNull));
-    test('0 → 0 (zero is distinct from null)', () => expect(tc.echoNullableInt(0), 0));
-    test('1 → 1', () => expect(tc.echoNullableInt(1), 1));
-    test('42 → 42', () => expect(tc.echoNullableInt(42), 42));
-    test('-1 → -1 (was in old sentinel region)', () => expect(tc.echoNullableInt(-1), -1));
-    test('Int64.min → Int64.min (was old null sentinel — now valid value)', () {
+    testWidgets('null → null (hasValue=0)', (_) async => expect(tc.echoNullableInt(null), isNull));
+    testWidgets('0 → 0 (zero is distinct from null)', (_) async => expect(tc.echoNullableInt(0), 0));
+    testWidgets('1 → 1', (_) async => expect(tc.echoNullableInt(1), 1));
+    testWidgets('42 → 42', (_) async => expect(tc.echoNullableInt(42), 42));
+    testWidgets('-1 → -1 (was in old sentinel region)', (_) async => expect(tc.echoNullableInt(-1), -1));
+    testWidgets('Int64.min → Int64.min (was old null sentinel — now valid value)', (_) async {
       const min = -9223372036854775808;
       expect(tc.echoNullableInt(min), equals(min));
     });
-    test('Int64.max → Int64.max', () {
+    testWidgets('Int64.max → Int64.max', (_) async {
       const max = 9223372036854775807;
       expect(tc.echoNullableInt(max), equals(max));
     });
-    test('interleaved null/value: hasValue toggled correctly each call', () {
+    testWidgets('interleaved null/value: hasValue toggled correctly each call', (_) async {
       expect(tc.echoNullableInt(1), 1);
       expect(tc.echoNullableInt(null), isNull);
       expect(tc.echoNullableInt(-9223372036854775808), -9223372036854775808);
@@ -4711,7 +4673,7 @@ void main() {
       expect(tc.echoNullableInt(0), 0);
       expect(tc.echoNullableInt(null), isNull);
     });
-    test('100 rapid calls — no struct state leak', () {
+    testWidgets('100 rapid calls — no struct state leak', (_) async {
       for (var i = 0; i < 50; i++) {
         expect(tc.echoNullableInt(i), i);
         expect(tc.echoNullableInt(null), isNull);
@@ -4720,19 +4682,19 @@ void main() {
   });
 
   group('§46b NitroOpt* sync double? — NitroOptFloat64 (9-byte packed struct)', () {
-    test('null → null (hasValue=0)', () => expect(tc.echoNullableDouble(null), isNull));
-    test('0.0 → 0.0', () => expect(tc.echoNullableDouble(0.0), 0.0));
-    test('1.5 → 1.5', () => expect(tc.echoNullableDouble(1.5), closeTo(1.5, 1e-12)));
-    test('-1.5 → -1.5', () => expect(tc.echoNullableDouble(-1.5), closeTo(-1.5, 1e-12)));
-    test('NaN → NaN (was old null sentinel — now valid value)', () {
+    testWidgets('null → null (hasValue=0)', (_) async => expect(tc.echoNullableDouble(null), isNull));
+    testWidgets('0.0 → 0.0', (_) async => expect(tc.echoNullableDouble(0.0), 0.0));
+    testWidgets('1.5 → 1.5', (_) async => expect(tc.echoNullableDouble(1.5), closeTo(1.5, 1e-12)));
+    testWidgets('-1.5 → -1.5', (_) async => expect(tc.echoNullableDouble(-1.5), closeTo(-1.5, 1e-12)));
+    testWidgets('NaN → NaN (was old null sentinel — now valid value)', (_) async {
       final r = tc.echoNullableDouble(double.nan);
       expect(r, isNotNull);
       expect(r!.isNaN, isTrue);
     });
-    test('infinity → infinity', () => expect(tc.echoNullableDouble(double.infinity), double.infinity));
-    test('-infinity → -infinity', () => expect(tc.echoNullableDouble(double.negativeInfinity), double.negativeInfinity));
-    test('maxFinite → maxFinite', () => expect(tc.echoNullableDouble(double.maxFinite), double.maxFinite));
-    test('interleaved null/NaN/value — hasValue accuracy', () {
+    testWidgets('infinity → infinity', (_) async => expect(tc.echoNullableDouble(double.infinity), double.infinity));
+    testWidgets('-infinity → -infinity', (_) async => expect(tc.echoNullableDouble(double.negativeInfinity), double.negativeInfinity));
+    testWidgets('maxFinite → maxFinite', (_) async => expect(tc.echoNullableDouble(double.maxFinite), double.maxFinite));
+    testWidgets('interleaved null/NaN/value — hasValue accuracy', (_) async {
       expect(tc.echoNullableDouble(1.0), closeTo(1.0, 1e-12));
       expect(tc.echoNullableDouble(null), isNull);
       expect(tc.echoNullableDouble(double.nan)?.isNaN, isTrue);
@@ -4740,7 +4702,7 @@ void main() {
       expect(tc.echoNullableDouble(0.0), 0.0);
       expect(tc.echoNullableDouble(null), isNull);
     });
-    test('100 rapid calls — no struct state leak', () {
+    testWidgets('100 rapid calls — no struct state leak', (_) async {
       for (var i = 0; i < 50; i++) {
         expect(tc.echoNullableDouble(i.toDouble()), closeTo(i.toDouble(), 1e-10));
         expect(tc.echoNullableDouble(null), isNull);
@@ -4749,20 +4711,20 @@ void main() {
   });
 
   group('§46c NitroOpt* sync bool? — NitroOptBool (2-byte packed struct)', () {
-    test('null → null (hasValue=0)', () => expect(tc.echoNullableBool(null), isNull));
-    test('true → true', () => expect(tc.echoNullableBool(true), isTrue));
-    test('false → false', () => expect(tc.echoNullableBool(false), isFalse));
-    test('three states are distinct', () {
+    testWidgets('null → null (hasValue=0)', (_) async => expect(tc.echoNullableBool(null), isNull));
+    testWidgets('true → true', (_) async => expect(tc.echoNullableBool(true), isTrue));
+    testWidgets('false → false', (_) async => expect(tc.echoNullableBool(false), isFalse));
+    testWidgets('three states are distinct', (_) async {
       expect(tc.echoNullableBool(true), isTrue);
       expect(tc.echoNullableBool(false), isFalse);
       expect(tc.echoNullableBool(null), isNull);
     });
-    test('state cycling: true/false/null/true/null/false', () {
+    testWidgets('state cycling: true/false/null/true/null/false', (_) async {
       for (final v in [true, false, null, true, null, false, null]) {
         expect(tc.echoNullableBool(v), v);
       }
     });
-    test('100 rapid calls — no struct state leak', () {
+    testWidgets('100 rapid calls — no struct state leak', (_) async {
       for (var i = 0; i < 50; i++) {
         expect(tc.echoNullableBool(i.isEven), i.isEven);
         expect(tc.echoNullableBool(null), isNull);
@@ -4839,41 +4801,41 @@ void main() {
 
   group('§46g NitroOpt* nullable properties — typed setter/getter round-trip', () {
     // double? nullableRate
-    test('nullableRate: null → null', () { tc.nullableRate = null; expect(tc.nullableRate, isNull); });
-    test('nullableRate: 3.14 → 3.14', () { tc.nullableRate = 3.14; expect(tc.nullableRate, closeTo(3.14, 1e-12)); });
-    test('nullableRate: NaN → NaN (was old sentinel)', () {
+    testWidgets('nullableRate: null → null', (_) async { tc.nullableRate = null; expect(tc.nullableRate, isNull); });
+    testWidgets('nullableRate: 3.14 → 3.14', (_) async { tc.nullableRate = 3.14; expect(tc.nullableRate, closeTo(3.14, 1e-12)); });
+    testWidgets('nullableRate: NaN → NaN (was old sentinel)', (_) async {
       tc.nullableRate = double.nan;
       expect(tc.nullableRate?.isNaN, isTrue);
     });
-    test('nullableRate: infinity → infinity', () { tc.nullableRate = double.infinity; expect(tc.nullableRate, double.infinity); });
-    test('nullableRate: 0.0 → 0.0', () { tc.nullableRate = 0.0; expect(tc.nullableRate, 0.0); });
-    test('nullableRate: value → null → value cycle', () {
+    testWidgets('nullableRate: infinity → infinity', (_) async { tc.nullableRate = double.infinity; expect(tc.nullableRate, double.infinity); });
+    testWidgets('nullableRate: 0.0 → 0.0', (_) async { tc.nullableRate = 0.0; expect(tc.nullableRate, 0.0); });
+    testWidgets('nullableRate: value → null → value cycle', (_) async {
       tc.nullableRate = 1.0; expect(tc.nullableRate, closeTo(1.0, 1e-12));
       tc.nullableRate = null; expect(tc.nullableRate, isNull);
       tc.nullableRate = 2.0; expect(tc.nullableRate, closeTo(2.0, 1e-12));
     });
 
     // int? nullableCounter
-    test('nullableCounter: null → null', () { tc.nullableCounter = null; expect(tc.nullableCounter, isNull); });
-    test('nullableCounter: 99 → 99', () { tc.nullableCounter = 99; expect(tc.nullableCounter, 99); });
-    test('nullableCounter: 0 → 0', () { tc.nullableCounter = 0; expect(tc.nullableCounter, 0); });
-    test('nullableCounter: -1 → -1', () { tc.nullableCounter = -1; expect(tc.nullableCounter, -1); });
-    test('nullableCounter: Int64.min → Int64.min (was old sentinel)', () {
+    testWidgets('nullableCounter: null → null', (_) async { tc.nullableCounter = null; expect(tc.nullableCounter, isNull); });
+    testWidgets('nullableCounter: 99 → 99', (_) async { tc.nullableCounter = 99; expect(tc.nullableCounter, 99); });
+    testWidgets('nullableCounter: 0 → 0', (_) async { tc.nullableCounter = 0; expect(tc.nullableCounter, 0); });
+    testWidgets('nullableCounter: -1 → -1', (_) async { tc.nullableCounter = -1; expect(tc.nullableCounter, -1); });
+    testWidgets('nullableCounter: Int64.min → Int64.min (was old sentinel)', (_) async {
       const min = -9223372036854775808;
       tc.nullableCounter = min;
       expect(tc.nullableCounter, equals(min));
     });
-    test('nullableCounter: null → value → null cycle', () {
+    testWidgets('nullableCounter: null → value → null cycle', (_) async {
       tc.nullableCounter = null; expect(tc.nullableCounter, isNull);
       tc.nullableCounter = 42; expect(tc.nullableCounter, 42);
       tc.nullableCounter = null; expect(tc.nullableCounter, isNull);
     });
 
     // bool? optionalFlag
-    test('optionalFlag: null → null', () { tc.optionalFlag = null; expect(tc.optionalFlag, isNull); });
-    test('optionalFlag: true → true', () { tc.optionalFlag = true; expect(tc.optionalFlag, isTrue); });
-    test('optionalFlag: false → false', () { tc.optionalFlag = false; expect(tc.optionalFlag, isFalse); });
-    test('optionalFlag: three-state cycle null→true→false→null', () {
+    testWidgets('optionalFlag: null → null', (_) async { tc.optionalFlag = null; expect(tc.optionalFlag, isNull); });
+    testWidgets('optionalFlag: true → true', (_) async { tc.optionalFlag = true; expect(tc.optionalFlag, isTrue); });
+    testWidgets('optionalFlag: false → false', (_) async { tc.optionalFlag = false; expect(tc.optionalFlag, isFalse); });
+    testWidgets('optionalFlag: three-state cycle null→true→false→null', (_) async {
       tc.optionalFlag = null; expect(tc.optionalFlag, isNull);
       tc.optionalFlag = true; expect(tc.optionalFlag, isTrue);
       tc.optionalFlag = false; expect(tc.optionalFlag, isFalse);
@@ -5106,26 +5068,26 @@ void main() {
 
   // ── §50: Disposed instance guard ─────────────────────────────────────────
   group('§50 Disposed instance guard', () {
-    test('isDisposed is false before dispose()', () {
+    testWidgets('isDisposed is false before dispose()', (_) async {
       final tc2 = NitroTypeCoverage.getInstance('dispose-guard-A');
       expect(tc2.isDisposed, isFalse);
       tc2.dispose();
     });
 
-    test('isDisposed is true after dispose()', () {
+    testWidgets('isDisposed is true after dispose()', (_) async {
       final tc2 = NitroTypeCoverage.getInstance('dispose-guard-B');
       tc2.dispose();
       expect(tc2.isDisposed, isTrue);
     });
 
-    test('dispose() is idempotent — calling twice does not throw', () {
+    testWidgets('dispose() is idempotent — calling twice does not throw', (_) async {
       final tc2 = NitroTypeCoverage.getInstance('dispose-guard-C');
       tc2.dispose();
       expect(() => tc2.dispose(), returnsNormally);
       expect(tc2.isDisposed, isTrue);
     });
 
-    test('sync method throws StateError after dispose()', () {
+    testWidgets('sync method throws StateError after dispose()', (_) async {
       final tc2 = NitroTypeCoverage.getInstance('dispose-guard-D');
       tc2.dispose();
       expect(() => tc2.echoInt(1), throwsA(isA<StateError>()));
@@ -5140,27 +5102,27 @@ void main() {
       await expectLater(tc2.asyncNullableDouble(3.14), throwsA(isA<StateError>()));
     });
 
-    test('property getter throws StateError after dispose()', () {
+    testWidgets('property getter throws StateError after dispose()', (_) async {
       final tc2 = NitroTypeCoverage.getInstance('dispose-guard-F');
       tc2.dispose();
       expect(() => tc2.precision, throwsA(isA<StateError>()));
       expect(() => tc2.nullableCounter, throwsA(isA<StateError>()));
     });
 
-    test('property setter throws StateError after dispose()', () {
+    testWidgets('property setter throws StateError after dispose()', (_) async {
       final tc2 = NitroTypeCoverage.getInstance('dispose-guard-G');
       tc2.dispose();
       expect(() => tc2.precision = 1, throwsA(isA<StateError>()));
       expect(() => tc2.nullableCounter = null, throwsA(isA<StateError>()));
     });
 
-    test('stream getter throws StateError after dispose()', () {
+    testWidgets('stream getter throws StateError after dispose()', (_) async {
       final tc2 = NitroTypeCoverage.getInstance('dispose-guard-H');
       tc2.dispose();
       expect(() => tc2.intStream(), throwsA(isA<StateError>()));
     });
 
-    test('fresh instance with new key is usable after another key is disposed', () {
+    testWidgets('fresh instance with new key is usable after another key is disposed', (_) async {
       final tc2 = NitroTypeCoverage.getInstance('dispose-guard-I');
       tc2.dispose();
       final tc3 = NitroTypeCoverage.getInstance('dispose-guard-J');
@@ -5172,7 +5134,7 @@ void main() {
 
   // ── §51: @NitroVariant edge cases ────────────────────────────────────────
   group('§51 @NitroVariant edge cases', () {
-    test('TcEventNullable with ALL fields null', () {
+    testWidgets('TcEventNullable with ALL fields null', (_) async {
       const ev = TcEventNullable(count: null, status: null, config: null, samples: null);
       final r = tc.echoEvent(ev) as TcEventNullable;
       expect(r.count, isNull);
@@ -5181,7 +5143,7 @@ void main() {
       expect(r.samples, isNull);
     });
 
-    test('TcEventNullable with ALL fields set', () {
+    testWidgets('TcEventNullable with ALL fields set', (_) async {
       final ev = TcEventNullable(
         count: 42,
         status: TcStatus.error,
@@ -5195,7 +5157,7 @@ void main() {
       expect(r.samples, [1, 2, 3]);
     });
 
-    test('TcEventNullable mixed: count=0, status=null, samples=[]', () {
+    testWidgets('TcEventNullable mixed: count=0, status=null, samples=[]', (_) async {
       const ev = TcEventNullable(count: 0, status: null, config: null, samples: []);
       final r = tc.echoEvent(ev) as TcEventNullable;
       expect(r.count, 0, reason: '0 must NOT become null');
@@ -5203,13 +5165,13 @@ void main() {
       expect(r.samples, isEmpty);
     });
 
-    test('TcEventTap with zero coordinates', () {
+    testWidgets('TcEventTap with zero coordinates', (_) async {
       final r = tc.echoEvent(const TcEventTap(x: 0, y: 0)) as TcEventTap;
       expect(r.x, 0);
       expect(r.y, 0);
     });
 
-    test('TcEventTap with int64 boundary coordinates', () {
+    testWidgets('TcEventTap with int64 boundary coordinates', (_) async {
       const minInt = -9223372036854775808;
       const maxInt = 9223372036854775807;
       final r = tc.echoEvent(const TcEventTap(x: maxInt, y: minInt)) as TcEventTap;
@@ -5217,7 +5179,7 @@ void main() {
       expect(r.y, minInt);
     });
 
-    test('TcEventScroll with special double values', () {
+    testWidgets('TcEventScroll with special double values', (_) async {
       for (final delta in [0.0, double.maxFinite, double.minPositive, double.infinity, double.negativeInfinity]) {
         final r = tc.echoEvent(TcEventScroll(delta: delta)) as TcEventScroll;
         expect(r.delta, delta, reason: 'delta=$delta must round-trip');
@@ -5226,7 +5188,7 @@ void main() {
       expect(nanR.delta.isNaN, isTrue, reason: 'NaN must survive the variant codec');
     });
 
-    test('all 4 variant cases echo correctly — type identity preserved', () {
+    testWidgets('all 4 variant cases echo correctly — type identity preserved', (_) async {
       final cases = [
         const TcEventTap(x: 1, y: 2),
         const TcEventScroll(delta: -3.5),
@@ -5274,7 +5236,7 @@ void main() {
       depth: depth,
     );
 
-    test('full round-trip — all fields survive 3-level codec', () {
+    testWidgets('full round-trip — all fields survive 3-level codec', (_) async {
       final input = makeDeep();
       final r = tc.echoDeepRecord(input);
       expect(r.label, 'L3');
@@ -5287,7 +5249,7 @@ void main() {
       expect(r.nested.config.threshold, closeTo(3.14, 1e-12));
     });
 
-    test('empty strings and zero depth', () {
+    testWidgets('empty strings and zero depth', (_) async {
       final r = tc.echoDeepRecord(makeDeep(label: '', nestedLabel: '', configName: '', count: 0, depth: 0));
       expect(r.label, '');
       expect(r.nested.label, '');
@@ -5296,23 +5258,23 @@ void main() {
       expect(r.depth, 0);
     });
 
-    test('negative depth and int64 boundary count', () {
+    testWidgets('negative depth and int64 boundary count', (_) async {
       final r = tc.echoDeepRecord(makeDeep(count: -9223372036854775808, depth: -1));
       expect(r.nested.config.count, -9223372036854775808);
       expect(r.depth, -1);
     });
 
-    test('NaN threshold survives nested codec', () {
+    testWidgets('NaN threshold survives nested codec', (_) async {
       final r = tc.echoDeepRecord(makeDeep(threshold: double.nan));
       expect(r.nested.config.threshold.isNaN, isTrue);
     });
 
-    test('enabled=false round-trips', () {
+    testWidgets('enabled=false round-trips', (_) async {
       final r = tc.echoDeepRecord(makeDeep(enabled: false));
       expect(r.nested.config.enabled, isFalse);
     });
 
-    test('unicode label in all 3 levels', () {
+    testWidgets('unicode label in all 3 levels', (_) async {
       final r = tc.echoDeepRecord(makeDeep(label: '🎯', nestedLabel: '日本語', configName: 'Ñ'));
       expect(r.label, '🎯');
       expect(r.nested.label, '日本語');
@@ -5331,7 +5293,7 @@ void main() {
 
   // ── §53: TypedData sub-view round-trip ───────────────────────────────────
   group('§53 TypedData sub-view (non-zero base offset) round-trip', () {
-    test('Uint8List sub-view [128..384) — 256 bytes', () {
+    testWidgets('Uint8List sub-view [128..384) — 256 bytes', (_) async {
       final full = Uint8List.fromList(List.generate(512, (i) => i % 256));
       final view = Uint8List.sublistView(full, 128, 384);
       final echo = tc.echoBytes(view);
@@ -5341,7 +5303,7 @@ void main() {
       }
     });
 
-    test('Float64List sub-view [10..50) — 40 doubles', () {
+    testWidgets('Float64List sub-view [10..50) — 40 doubles', (_) async {
       final full = Float64List.fromList(List.generate(100, (i) => i * 1.125));
       final view = Float64List.sublistView(full, 10, 50);
       final echo = tc.echoFloat64s(view);
@@ -5351,7 +5313,7 @@ void main() {
       }
     });
 
-    test('Int32List sub-view [50..150) — 100 ints', () {
+    testWidgets('Int32List sub-view [50..150) — 100 ints', (_) async {
       final full = Int32List.fromList(List.generate(200, (i) => i - 100));
       final view = Int32List.sublistView(full, 50, 150);
       final echo = tc.echoInt32s(view);
@@ -5361,7 +5323,7 @@ void main() {
       }
     });
 
-    test('Int64List sub-view with int64 extremes', () {
+    testWidgets('Int64List sub-view with int64 extremes', (_) async {
       final full = Int64List.fromList([
         0, -9223372036854775808, 9223372036854775807, -1, 1, 0, 0, 0,
       ]);
@@ -5376,28 +5338,28 @@ void main() {
 
   // ── §54: Empty TypedData boundary ────────────────────────────────────────
   group('§54 Empty TypedData boundary conditions', () {
-    test('echoBytes with zero-length Uint8List returns empty', () {
+    testWidgets('echoBytes with zero-length Uint8List returns empty', (_) async {
       expect(tc.echoBytes(Uint8List(0)), isEmpty);
     });
-    test('echoFloats with zero-length Float32List returns empty', () {
+    testWidgets('echoFloats with zero-length Float32List returns empty', (_) async {
       expect(tc.echoFloats(Float32List(0)), isEmpty);
     });
-    test('echoFloat64s with zero-length Float64List returns empty', () {
+    testWidgets('echoFloat64s with zero-length Float64List returns empty', (_) async {
       expect(tc.echoFloat64s(Float64List(0)), isEmpty);
     });
-    test('echoInt32s with zero-length Int32List returns empty', () {
+    testWidgets('echoInt32s with zero-length Int32List returns empty', (_) async {
       expect(tc.echoInt32s(Int32List(0)), isEmpty);
     });
-    test('echoInt8s with zero-length Int8List returns empty', () {
+    testWidgets('echoInt8s with zero-length Int8List returns empty', (_) async {
       expect(tc.echoInt8s(Int8List(0)), isEmpty);
     });
-    test('echoInt16s with zero-length Int16List returns empty', () {
+    testWidgets('echoInt16s with zero-length Int16List returns empty', (_) async {
       expect(tc.echoInt16s(Int16List(0)), isEmpty);
     });
-    test('echoInt64s with zero-length Int64List returns empty', () {
+    testWidgets('echoInt64s with zero-length Int64List returns empty', (_) async {
       expect(tc.echoInt64s(Int64List(0)), isEmpty);
     });
-    test('echoBytes then echoFloat64s with empty still works next call', () {
+    testWidgets('echoBytes then echoFloat64s with empty still works next call', (_) async {
       tc.echoBytes(Uint8List(0));
       final echo = tc.echoFloat64s(Float64List.fromList([1.0, 2.0]));
       expect(echo[0], closeTo(1.0, 1e-12));
@@ -5534,51 +5496,51 @@ void main() {
 
   // ── §57: String edge cases ────────────────────────────────────────────────
   group('§57 String edge cases — encoding, length, special characters', () {
-    test('empty string round-trips', () {
+    testWidgets('empty string round-trips', (_) async {
       expect(tc.echoString(''), '');
     });
 
-    test('emoji and supplementary plane codepoints', () {
+    testWidgets('emoji and supplementary plane codepoints', (_) async {
       const emoji = '🎯🧪🦋🌏🔥💡🎸';
       expect(tc.echoString(emoji), emoji);
     });
 
-    test('Arabic RTL and combining diacritics', () {
+    testWidgets('Arabic RTL and combining diacritics', (_) async {
       const rtl = 'مرحبا بالعالم';
       const combining = 'é'; // e + combining acute accent → é
       expect(tc.echoString(rtl), rtl);
       expect(tc.echoString(combining), combining);
     });
 
-    test('64 KB ASCII string', () {
+    testWidgets('64 KB ASCII string', (_) async {
       final long = 'a' * 65536;
       final result = tc.echoString(long);
       expect(result.length, 65536);
       expect(result, long);
     });
 
-    test('string with only whitespace and control characters', () {
+    testWidgets('string with only whitespace and control characters', (_) async {
       const ws = '  \t\n\r\n  ';
       expect(tc.echoString(ws), ws);
     });
 
-    test('single special characters', () {
+    testWidgets('single special characters', (_) async {
       for (final ch in ['\n', '\t', '\\', '"', "'", '\$', '\x01', '\x1F']) {
         expect(tc.echoString(ch), ch, reason: 'char: ${ch.codeUnitAt(0)}');
       }
     });
 
-    test('CJK and mixed scripts', () {
+    testWidgets('CJK and mixed scripts', (_) async {
       const cjk = '日本語中文한국어';
       expect(tc.echoString(cjk), cjk);
     });
 
-    test('string with zero-width spaces (U+200B)', () {
+    testWidgets('string with zero-width spaces (U+200B)', (_) async {
       const zwsp = '​​​'; // 3 × U+200B (0xE2 0x80 0x8B)
       expect(tc.echoString(zwsp), zwsp);
     });
 
-    test('string with BOM characters (U+FEFF) — must preserve all bytes', () {
+    testWidgets('string with BOM characters (U+FEFF) — must preserve all bytes', (_) async {
       // U+FEFF (ZERO WIDTH NO-BREAK SPACE / BOM) was previously stripped by
       // Foundation's NSString bridge during CChar↔String conversion. The bridge
       // now uses _nitroStringFromCString/_nitroStringToCString which bypass
@@ -5587,7 +5549,7 @@ void main() {
       expect(tc.echoString(zwnbs), zwnbs);
     });
 
-    test('nullable string: null stays null, empty stays empty', () {
+    testWidgets('nullable string: null stays null, empty stays empty', (_) async {
       expect(tc.echoNullableString(null), isNull);
       expect(tc.echoNullableString(''), '');
       expect(tc.echoNullableString('abc'), 'abc');
@@ -5596,24 +5558,24 @@ void main() {
 
   // ── §58: Map edge cases ───────────────────────────────────────────────────
   group('§58 Map edge cases — keys, values, and size boundaries', () {
-    test('empty maps round-trip for all map types', () {
+    testWidgets('empty maps round-trip for all map types', (_) async {
       expect(tc.echoStringMap({}), isEmpty);
       expect(tc.echoIntMap({}), isEmpty);
       expect(tc.echoDoubleMap({}), isEmpty);
       expect(tc.echoBoolMap({}), isEmpty);
     });
 
-    test('map with empty-string key', () {
+    testWidgets('map with empty-string key', (_) async {
       final r = tc.echoStringMap({'': 'empty-key-value'});
       expect(r[''], 'empty-key-value');
     });
 
-    test('map with empty-string value', () {
+    testWidgets('map with empty-string value', (_) async {
       final r = tc.echoStringMap({'key': ''});
       expect(r['key'], '');
     });
 
-    test('map with special characters in keys', () {
+    testWidgets('map with special characters in keys', (_) async {
       final input = {
         'spaces key': 'v1',
         'emoji-🎯': 'v2',
@@ -5627,7 +5589,7 @@ void main() {
       }
     });
 
-    test('int map with boundary int64 values', () {
+    testWidgets('int map with boundary int64 values', (_) async {
       final input = {
         'min': -9223372036854775808,
         'max': 9223372036854775807,
@@ -5641,7 +5603,7 @@ void main() {
       }
     });
 
-    test('double map with special values', () {
+    testWidgets('double map with special values', (_) async {
       final input = {
         'nan': double.nan,
         'inf': double.infinity,
@@ -5659,7 +5621,7 @@ void main() {
       expect(r['zero'], 0.0);
     });
 
-    test('bool map with all combinations', () {
+    testWidgets('bool map with all combinations', (_) async {
       final input = {'t': true, 'f': false, 'T': true};
       final r = tc.echoBoolMap(input);
       expect(r['t'], isTrue);
@@ -5667,7 +5629,7 @@ void main() {
       expect(r['T'], isTrue);
     });
 
-    test('large map — 500 entries', () {
+    testWidgets('large map — 500 entries', (_) async {
       final input = {for (var i = 0; i < 500; i++) 'k$i': i};
       final r = tc.echoIntMap(input);
       expect(r.length, 500);
@@ -5675,7 +5637,7 @@ void main() {
       expect(r['k499'], 499);
     });
 
-    test('map with single entry', () {
+    testWidgets('map with single entry', (_) async {
       final r = tc.echoIntMap({'x': 42});
       expect(r, {'x': 42});
     });
@@ -5688,22 +5650,22 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§59 Gap 9 — non-contiguous @HybridEnum', () {
-    test('echoPriority: low (native 0) round-trips', () {
+    testWidgets('echoPriority: low (native 0) round-trips', (_) async {
       expect(tc.echoPriority(TcPriority.low), TcPriority.low);
     });
-    test('echoPriority: medium (native 100) round-trips', () {
+    testWidgets('echoPriority: medium (native 100) round-trips', (_) async {
       expect(tc.echoPriority(TcPriority.medium), TcPriority.medium);
     });
-    test('echoPriority: high (native 200) round-trips', () {
+    testWidgets('echoPriority: high (native 200) round-trips', (_) async {
       expect(tc.echoPriority(TcPriority.high), TcPriority.high);
     });
-    test('TcPriority.values covers all three cases', () {
+    testWidgets('TcPriority.values covers all three cases', (_) async {
       expect(TcPriority.values, hasLength(3));
       expect(TcPriority.values, containsAllInOrder([
         TcPriority.low, TcPriority.medium, TcPriority.high,
       ]));
     });
-    test('echoPriority: all values survive round-trip', () {
+    testWidgets('echoPriority: all values survive round-trip', (_) async {
       for (final p in TcPriority.values) {
         expect(tc.echoPriority(p), p,
             reason: '$p must survive round-trip through native bridge');
@@ -5882,7 +5844,7 @@ void main() {
   });
 
   group('§63 List<@HybridEnum>', () {
-    test('getStatusList returns all 3 TcStatus values', () {
+    testWidgets('getStatusList returns all 3 TcStatus values', (_) async {
       final list = tc.getStatusList();
       expect(list.length, 3);
       expect(list[0], TcStatus.ok);
@@ -5890,7 +5852,7 @@ void main() {
       expect(list[2], TcStatus.pending);
     });
 
-    test('echoStatusList round-trips correctly', () {
+    testWidgets('echoStatusList round-trips correctly', (_) async {
       final input = [TcStatus.pending, TcStatus.ok, TcStatus.error, TcStatus.ok];
       final result = tc.echoStatusList(input);
       expect(result.length, input.length);
@@ -5899,18 +5861,18 @@ void main() {
       }
     });
 
-    test('echoStatusList with empty list returns empty', () {
+    testWidgets('echoStatusList with empty list returns empty', (_) async {
       expect(tc.echoStatusList([]), isEmpty);
     });
 
-    test('echoStatusList with single element', () {
+    testWidgets('echoStatusList with single element', (_) async {
       final result = tc.echoStatusList([TcStatus.error]);
       expect(result, [TcStatus.error]);
     });
   });
 
   group('§64 List<@NitroVariant>', () {
-    test('getEventList returns 3 events', () {
+    testWidgets('getEventList returns 3 events', (_) async {
       final list = tc.getEventList();
       expect(list.length, 3);
       expect(list[0], isA<TcEventTap>());
@@ -5918,24 +5880,24 @@ void main() {
       expect(list[2], isA<TcEventResize>());
     });
 
-    test('getEventList tap has correct coordinates', () {
+    testWidgets('getEventList tap has correct coordinates', (_) async {
       final tap = tc.getEventList()[0] as TcEventTap;
       expect(tap.x, 1);
       expect(tap.y, 2);
     });
 
-    test('getEventList scroll has correct delta', () {
+    testWidgets('getEventList scroll has correct delta', (_) async {
       final scroll = tc.getEventList()[1] as TcEventScroll;
       expect(scroll.delta, closeTo(3.5, 1e-9));
     });
 
-    test('getEventList resize has correct dimensions', () {
+    testWidgets('getEventList resize has correct dimensions', (_) async {
       final resize = tc.getEventList()[2] as TcEventResize;
       expect(resize.width, 100);
       expect(resize.height, 200);
     });
 
-    test('echoEventList round-trips correctly', () {
+    testWidgets('echoEventList round-trips correctly', (_) async {
       final input = [
         const TcEventTap(x: 5, y: 10),
         const TcEventScroll(delta: 2.5),
@@ -5953,11 +5915,11 @@ void main() {
       expect(resize.height, 480);
     });
 
-    test('echoEventList with empty list returns empty', () {
+    testWidgets('echoEventList with empty list returns empty', (_) async {
       expect(tc.echoEventList([]), isEmpty);
     });
 
-    test('echoEventList with single event', () {
+    testWidgets('echoEventList with single event', (_) async {
       final input = [const TcEventTap(x: 7, y: 8)];
       final result = tc.echoEventList(input);
       expect(result.length, 1);
@@ -5968,18 +5930,18 @@ void main() {
   });
 
   group('§46i NitroOpt* old-sentinel regression guard', () {
-    test('sync int? Int64.min is a value, never null', () {
+    testWidgets('sync int? Int64.min is a value, never null', (_) async {
       const min = -9223372036854775808;
       final r = tc.echoNullableInt(min);
       expect(r, isNotNull, reason: 'Int64.min was old null sentinel — must round-trip as value');
       expect(r, equals(min));
     });
-    test('sync double? NaN is a value, never null', () {
+    testWidgets('sync double? NaN is a value, never null', (_) async {
       final r = tc.echoNullableDouble(double.nan);
       expect(r, isNotNull, reason: 'NaN was old null sentinel — must round-trip as value');
       expect(r!.isNaN, isTrue);
     });
-    test('sync bool? true/false are never null', () {
+    testWidgets('sync bool? true/false are never null', (_) async {
       expect(tc.echoNullableBool(true), isNotNull);
       expect(tc.echoNullableBool(false), isNotNull);
     });
@@ -5997,7 +5959,7 @@ void main() {
   });
 
   group('§65 @NitroVariant as property type', () {
-    test('initial value is tap(x:0, y:0)', () {
+    testWidgets('initial value is tap(x:0, y:0)', (_) async {
       final v = tc.currentEvent;
       expect(v, isA<TcEventTap>());
       final tap = v as TcEventTap;
@@ -6005,7 +5967,7 @@ void main() {
       expect(tap.y, equals(0));
     });
 
-    test('setter round-trips TcEventTap', () {
+    testWidgets('setter round-trips TcEventTap', (_) async {
       tc.currentEvent = TcEventTap(x: 42, y: 99);
       final v = tc.currentEvent;
       expect(v, isA<TcEventTap>());
@@ -6014,14 +5976,14 @@ void main() {
       expect(tap.y, equals(99));
     });
 
-    test('setter round-trips TcEventScroll', () {
+    testWidgets('setter round-trips TcEventScroll', (_) async {
       tc.currentEvent = TcEventScroll(delta: 3.14);
       final v = tc.currentEvent;
       expect(v, isA<TcEventScroll>());
       expect((v as TcEventScroll).delta, closeTo(3.14, 1e-10));
     });
 
-    test('setter round-trips TcEventResize', () {
+    testWidgets('setter round-trips TcEventResize', (_) async {
       tc.currentEvent = TcEventResize(width: 1920, height: 1080);
       final v = tc.currentEvent;
       expect(v, isA<TcEventResize>());
@@ -6121,18 +6083,18 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§67 @NitroNativeAsync param decoding + returns', () {
-    test('nativeAsyncStatus: enum param+return round-trips', () async {
+    testWidgets('nativeAsyncStatus: enum param+return round-trips', (_) async {
       expect(await tc.nativeAsyncStatus(TcStatus.ok), TcStatus.ok);
       expect(await tc.nativeAsyncStatus(TcStatus.error), TcStatus.error);
       expect(await tc.nativeAsyncStatus(TcStatus.pending), TcStatus.pending);
     });
 
-    test('nativeAsyncNullableStatus: nullable enum param+return round-trips', () async {
+    testWidgets('nativeAsyncNullableStatus: nullable enum param+return round-trips', (_) async {
       expect(await tc.nativeAsyncNullableStatus(TcStatus.error), TcStatus.error);
       expect(await tc.nativeAsyncNullableStatus(null), isNull);
     });
 
-    test('nativeAsyncConfig: @HybridRecord param+return round-trips', () async {
+    testWidgets('nativeAsyncConfig: @HybridRecord param+return round-trips', (_) async {
       final cfg = TcConfig(name: 'native-async', count: 7, enabled: true, threshold: 1.5);
       final result = await tc.nativeAsyncConfig(cfg);
       expect(result.name, 'native-async');
@@ -6141,14 +6103,14 @@ void main() {
       expect(result.threshold, closeTo(1.5, 1e-12));
     });
 
-    test('nativeAsyncNullableConfig: nullable @HybridRecord param+return round-trips', () async {
+    testWidgets('nativeAsyncNullableConfig: nullable @HybridRecord param+return round-trips', (_) async {
       final cfg = TcConfig(name: 'maybe', count: 1, enabled: false, threshold: 0.0);
       final result = await tc.nativeAsyncNullableConfig(cfg);
       expect(result?.name, 'maybe');
       expect(await tc.nativeAsyncNullableConfig(null), isNull);
     });
 
-    test('nativeAsyncEvent: @NitroVariant param+return round-trips', () async {
+    testWidgets('nativeAsyncEvent: @NitroVariant param+return round-trips', (_) async {
       const input = TcEventTap(x: 42, y: 100);
       final result = await tc.nativeAsyncEvent(input);
       expect(result, isA<TcEventTap>());
@@ -6156,7 +6118,7 @@ void main() {
       expect(result.y, 100);
     });
 
-    test('nativeAsyncConfigList: List<@HybridRecord> param+return round-trips', () async {
+    testWidgets('nativeAsyncConfigList: List<@HybridRecord> param+return round-trips', (_) async {
       final values = <TcConfig>[
         TcConfig(name: 'a', count: 1, enabled: true, threshold: 1.0),
         TcConfig(name: 'b', count: 2, enabled: false, threshold: 2.0),
@@ -6167,14 +6129,14 @@ void main() {
       expect(result[1].name, 'b');
     });
 
-    test('nativeAsyncStatusList: List<@HybridEnum> param+return round-trips (regression)', () async {
+    testWidgets('nativeAsyncStatusList: List<@HybridEnum> param+return round-trips (regression)', (_) async {
       // Regression: this used to be routed into the single-record fallback
       // and call `.encode()` on a Kotlin List — a compile failure.
       final result = await tc.nativeAsyncStatusList([TcStatus.ok, TcStatus.error, TcStatus.pending]);
       expect(result, [TcStatus.ok, TcStatus.error, TcStatus.pending]);
     });
 
-    test('nativeAsyncEventList: List<@NitroVariant> param+return round-trips (regression)', () async {
+    testWidgets('nativeAsyncEventList: List<@NitroVariant> param+return round-trips (regression)', (_) async {
       const values = [TcEventTap(x: 1, y: 2), TcEventScroll(delta: 3.5)];
       final result = await tc.nativeAsyncEventList(values);
       expect(result.length, 2);
@@ -6182,32 +6144,32 @@ void main() {
       expect(result[1], isA<TcEventScroll>());
     });
 
-    test('nativeAsyncIntList: List<primitive> param+return round-trips', () async {
+    testWidgets('nativeAsyncIntList: List<primitive> param+return round-trips', (_) async {
       final result = await tc.nativeAsyncIntList([1, 2, 3, 4, 5]);
       expect(result, [1, 2, 3, 4, 5]);
     });
 
-    test('nativeAsyncWithCallback: callback param is invocable from the native-async dispatch', () async {
+    testWidgets('nativeAsyncWithCallback: callback param is invocable from the native-async dispatch', (_) async {
       int? received;
       final result = await tc.nativeAsyncWithCallback(21, (v) => received = v);
       expect(received, 21);
       expect(result, 42);
     });
 
-    test('nativeAsyncCounts: Map<String,int> return round-trips', () async {
+    testWidgets('nativeAsyncCounts: Map<String,int> return round-trips', (_) async {
       final result = await tc.nativeAsyncCounts(10);
       expect(result['a'], 10);
       expect(result['b'], 20);
     });
 
-    test('nativeAsyncNullableUint64: uint64? param+return round-trips (Swift silent-bug fix)', () async {
+    testWidgets('nativeAsyncNullableUint64: uint64? param+return round-trips (Swift silent-bug fix)', (_) async {
       const big = 9000000000000000000; // large uint64 value that still fits in a signed int64 literal
       expect(await tc.nativeAsyncNullableUint64(big), big);
       expect(await tc.nativeAsyncNullableUint64(0), 0, reason: '0 must not be confused with null');
       expect(await tc.nativeAsyncNullableUint64(null), isNull);
     });
 
-    test('nativeAsyncStatus/Config/Event: parallel calls do not interfere', () async {
+    testWidgets('nativeAsyncStatus/Config/Event: parallel calls do not interfere', (_) async {
       final results = await Future.wait([
         tc.nativeAsyncStatus(TcStatus.ok),
         tc.nativeAsyncConfig(TcConfig(name: 'p', count: 1, enabled: true, threshold: 1.0)),
@@ -6230,25 +6192,25 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§68 @NitroNativeAsync — Map/AnyMap params, struct returns, AnyMap', () {
-    test('nativeAsyncEchoIntMap: Map<String,int> param+return round-trips', () async {
+    testWidgets('nativeAsyncEchoIntMap: Map<String,int> param+return round-trips', (_) async {
       final result = await tc.nativeAsyncEchoIntMap({'a': 1, 'b': 2});
       expect(result['a'], 1);
       expect(result['b'], 2);
     });
 
-    test('nativeAsyncEchoIntMap: empty map round-trips', () async {
+    testWidgets('nativeAsyncEchoIntMap: empty map round-trips', (_) async {
       final result = await tc.nativeAsyncEchoIntMap({});
       expect(result, isEmpty);
     });
 
-    test('nativeAsyncEchoPoint: @HybridStruct param+return round-trips (Kotlin previously had no wire format for this)', () async {
+    testWidgets('nativeAsyncEchoPoint: @HybridStruct param+return round-trips (Kotlin previously had no wire format for this)', (_) async {
       final result = await tc.nativeAsyncEchoPoint(TcPoint(x: 1.5, y: -2.5, z: 3.0));
       expect(result.x, closeTo(1.5, 1e-12));
       expect(result.y, closeTo(-2.5, 1e-12));
       expect(result.z, closeTo(3.0, 1e-12));
     });
 
-    test('nativeAsyncEchoAnyMap: NitroAnyMap param+return round-trips (Swift previously had no AnyMap codec at all)', () async {
+    testWidgets('nativeAsyncEchoAnyMap: NitroAnyMap param+return round-trips (Swift previously had no AnyMap codec at all)', (_) async {
       final input = NitroAnyMap.fromDynamic({
         'name': 'test',
         'count': 42,
@@ -6269,7 +6231,7 @@ void main() {
       expect(out['nested'], {'inner': 1});
     });
 
-    test('nativeAsyncEchoAnyMap: empty map round-trips', () async {
+    testWidgets('nativeAsyncEchoAnyMap: empty map round-trips', (_) async {
       final result = await tc.nativeAsyncEchoAnyMap(NitroAnyMap());
       expect(result.toDynamic(), isEmpty);
     });
@@ -6286,14 +6248,14 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§69 @NitroNativeAsync — error propagation', () {
-    test('throwNativeNativeAsync: rejects with HybridException instead of silently succeeding', () async {
+    testWidgets('throwNativeNativeAsync: rejects with HybridException instead of silently succeeding', (_) async {
       await expectLater(
         tc.throwNativeNativeAsync('native-async boom'),
         throwsA(isA<HybridException>()),
       );
     });
 
-    test('throwNativeNativeAsync: exception message is preserved', () async {
+    testWidgets('throwNativeNativeAsync: exception message is preserved', (_) async {
       try {
         await tc.throwNativeNativeAsync('specific message 123');
         fail('should have thrown');
@@ -6322,7 +6284,7 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§70 desktop C-bridge fixes (GitHub #9)', () {
-    test('getConfigOrFail: @NitroResult<record> returns NitroOk with the record', () {
+    testWidgets('getConfigOrFail: @NitroResult<record> returns NitroOk with the record', (_) async {
       final result = tc.getConfigOrFail(false);
       expect(result, isA<NitroOk<TcConfig>>());
       final config = (result as NitroOk<TcConfig>).value;
@@ -6332,12 +6294,12 @@ void main() {
       expect(config.threshold, closeTo(1.5, 1e-12));
     });
 
-    test('getConfigOrFail: @NitroResult<record> returns NitroErr on failure (record success path did not break the error path)', () {
+    testWidgets('getConfigOrFail: @NitroResult<record> returns NitroErr on failure (record success path did not break the error path)', (_) async {
       final result = tc.getConfigOrFail(true);
       expect(result, isA<NitroErr<TcConfig>>());
     });
 
-    test('nativeAsyncEchoOptionalConfig: non-null config round-trips', () async {
+    testWidgets('nativeAsyncEchoOptionalConfig: non-null config round-trips', (_) async {
       final input = TcConfig(name: 'round-trip', count: 42, enabled: false, threshold: -3.5);
       final result = await tc.nativeAsyncEchoOptionalConfig(input);
       expect(result, isNotNull);
@@ -6347,7 +6309,7 @@ void main() {
       expect(result.threshold, closeTo(-3.5, 1e-12));
     });
 
-    test('nativeAsyncEchoOptionalConfig: omitted (null) config round-trips to null, not a crash', () async {
+    testWidgets('nativeAsyncEchoOptionalConfig: omitted (null) config round-trips to null, not a crash', (_) async {
       final result = await tc.nativeAsyncEchoOptionalConfig(null);
       expect(result, isNull);
     });
@@ -6358,12 +6320,12 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§L4a Map<String, @HybridRecord> — echoConfigMap round-trip', () {
-    test('empty map returns empty map', () {
+    testWidgets('empty map returns empty map', (_) async {
       final result = tc.echoConfigMap({});
       expect(result, isEmpty);
     });
 
-    test('single entry round-trips correctly', () {
+    testWidgets('single entry round-trips correctly', (_) async {
       final input = {
         'alpha': TcConfig(name: 'alpha', count: 1, enabled: true, threshold: 0.5),
       };
@@ -6375,7 +6337,7 @@ void main() {
       expect(result['alpha']?.threshold, closeTo(0.5, 1e-10));
     });
 
-    test('multiple entries preserve all fields', () {
+    testWidgets('multiple entries preserve all fields', (_) async {
       final input = {
         'a': TcConfig(name: 'A', count: 10, enabled: false, threshold: 1.0),
         'b': TcConfig(name: 'B', count: 20, enabled: true, threshold: 2.0),
@@ -6388,7 +6350,7 @@ void main() {
       expect(result['c']?.threshold, closeTo(3.0, 1e-10));
     });
 
-    test('unicode keys are preserved', () {
+    testWidgets('unicode keys are preserved', (_) async {
       final input = {
         '日本語': TcConfig(name: 'jp', count: 99, enabled: true, threshold: 0.1),
         '🎉': TcConfig(name: 'party', count: 0, enabled: false, threshold: 0.0),
@@ -6399,7 +6361,7 @@ void main() {
       expect(result['🎉']?.name, equals('party'));
     });
 
-    test('string field with special chars round-trips', () {
+    testWidgets('string field with special chars round-trips', (_) async {
       final input = {
         'k1': TcConfig(
           name: 'hello "world"\nnewline\ttab',
@@ -6412,7 +6374,7 @@ void main() {
       expect(result['k1']?.name, equals('hello "world"\nnewline\ttab'));
     });
 
-    test('large map (50 entries) round-trips all values', () {
+    testWidgets('large map (50 entries) round-trips all values', (_) async {
       final input = {
         for (var i = 0; i < 50; i++)
           'key$i': TcConfig(
@@ -6433,12 +6395,12 @@ void main() {
   });
 
   group('§L4b Map<String, @NitroVariant> — echoEventMap round-trip', () {
-    test('empty map returns empty map', () {
+    testWidgets('empty map returns empty map', (_) async {
       final result = tc.echoEventMap({});
       expect(result, isEmpty);
     });
 
-    test('TcEventTap round-trips correctly', () {
+    testWidgets('TcEventTap round-trips correctly', (_) async {
       final input = {'tap': TcEventTap(x: 10, y: 20)};
       final result = tc.echoEventMap(input);
       expect(result.length, equals(1));
@@ -6448,14 +6410,14 @@ void main() {
       expect(tap.y, equals(20));
     });
 
-    test('TcEventScroll round-trips correctly', () {
+    testWidgets('TcEventScroll round-trips correctly', (_) async {
       final input = {'scroll': TcEventScroll(delta: 3.14)};
       final result = tc.echoEventMap(input);
       final scroll = result['scroll'] as TcEventScroll;
       expect(scroll.delta, closeTo(3.14, 1e-10));
     });
 
-    test('TcEventResize round-trips correctly', () {
+    testWidgets('TcEventResize round-trips correctly', (_) async {
       final input = {'resize': TcEventResize(width: 1920, height: 1080)};
       final result = tc.echoEventMap(input);
       final resize = result['resize'] as TcEventResize;
@@ -6463,7 +6425,7 @@ void main() {
       expect(resize.height, equals(1080));
     });
 
-    test('mixed variant cases in same map', () {
+    testWidgets('mixed variant cases in same map', (_) async {
       final input = {
         'e1': TcEventTap(x: 1, y: 2),
         'e2': TcEventScroll(delta: 0.5),
@@ -6476,7 +6438,7 @@ void main() {
       expect(result['e3'], isA<TcEventResize>());
     });
 
-    test('10-entry variant map preserves all cases', () {
+    testWidgets('10-entry variant map preserves all cases', (_) async {
       final input = <String, TcEvent>{};
       for (var i = 0; i < 10; i++) {
         switch (i % 3) {
@@ -6501,35 +6463,35 @@ void main() {
 
   // §L11 DateTime — sync echo (non-null and nullable)
   group('§L11 DateTime — ms-epoch bridge round-trip', () {
-    test('echoDateTime: epoch 0', () {
+    testWidgets('echoDateTime: epoch 0', (_) async {
       final dt = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
       expect(tc.echoDateTime(dt).millisecondsSinceEpoch, 0);
     });
-    test('echoDateTime: known UTC timestamp', () {
+    testWidgets('echoDateTime: known UTC timestamp', (_) async {
       final dt = DateTime.utc(2024, 6, 15, 12, 30, 45);
       expect(
         tc.echoDateTime(dt).millisecondsSinceEpoch,
         dt.millisecondsSinceEpoch,
       );
     });
-    test('echoDateTime: negative ms (before epoch)', () {
+    testWidgets('echoDateTime: negative ms (before epoch)', (_) async {
       final dt = DateTime.fromMillisecondsSinceEpoch(-1000, isUtc: true);
       expect(tc.echoDateTime(dt).millisecondsSinceEpoch, -1000);
     });
-    test('echoDateTime: large positive ms', () {
+    testWidgets('echoDateTime: large positive ms', (_) async {
       final dt = DateTime.fromMillisecondsSinceEpoch(1_000_000_000_000, isUtc: true);
       expect(tc.echoDateTime(dt).millisecondsSinceEpoch, 1_000_000_000_000);
     });
 
-    test('echoNullableDateTime: non-null value round-trips', () {
+    testWidgets('echoNullableDateTime: non-null value round-trips', (_) async {
       final dt = DateTime.utc(2025, 1, 1);
       final result = tc.echoNullableDateTime(dt);
       expect(result?.millisecondsSinceEpoch, dt.millisecondsSinceEpoch);
     });
-    test('echoNullableDateTime: null → null', () {
+    testWidgets('echoNullableDateTime: null → null', (_) async {
       expect(tc.echoNullableDateTime(null), isNull);
     });
-    test('echoNullableDateTime: epoch 0 round-trips (not confused with null)', () {
+    testWidgets('echoNullableDateTime: epoch 0 round-trips (not confused with null)', (_) async {
       final dt = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
       final result = tc.echoNullableDateTime(dt);
       expect(result, isNotNull);
@@ -6542,38 +6504,38 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('L12 @NitroTuple — positional record round-trip', () {
-    test('echoPair: basic (42, "hello") round-trips', () {
+    testWidgets('echoPair: basic (42, "hello") round-trips', (_) async {
       final result = tc.echoPair((42, 'hello'));
       expect(result.$1, 42);
       expect(result.$2, 'hello');
     });
 
-    test('echoPair: zero int with empty string', () {
+    testWidgets('echoPair: zero int with empty string', (_) async {
       final result = tc.echoPair((0, ''));
       expect(result.$1, 0);
       expect(result.$2, '');
     });
 
-    test('echoPair: negative int with unicode string', () {
+    testWidgets('echoPair: negative int with unicode string', (_) async {
       final result = tc.echoPair((-1, '日本語 🎉'));
       expect(result.$1, -1);
       expect(result.$2, '日本語 🎉');
     });
 
-    test('echoPair: int64 max preserves bit pattern', () {
+    testWidgets('echoPair: int64 max preserves bit pattern', (_) async {
       const max = 9223372036854775807;
       final result = tc.echoPair((max, 'max'));
       expect(result.$1, max);
     });
 
-    test('echoNullablePair: non-null round-trips', () {
+    testWidgets('echoNullablePair: non-null round-trips', (_) async {
       final result = tc.echoNullablePair((7, 'seven'));
       expect(result, isNotNull);
       expect(result!.$1, 7);
       expect(result.$2, 'seven');
     });
 
-    test('echoNullablePair: null → null', () {
+    testWidgets('echoNullablePair: null → null', (_) async {
       expect(tc.echoNullablePair(null), isNull);
     });
   });
@@ -6583,34 +6545,34 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('L13 uint64 — scalar round-trip', () {
-    test('echoUint64: 0 round-trips', () {
+    testWidgets('echoUint64: 0 round-trips', (_) async {
       expect(tc.echoUint64(0), 0);
     });
 
-    test('echoUint64: 1 round-trips', () {
+    testWidgets('echoUint64: 1 round-trips', (_) async {
       expect(tc.echoUint64(1), 1);
     });
 
-    test('echoUint64: large positive value round-trips', () {
+    testWidgets('echoUint64: large positive value round-trips', (_) async {
       const v = 9223372036854775807; // int64 max — safe Dart int
       expect(tc.echoUint64(v), v);
     });
 
-    test('echoNullableUint64: non-null round-trips', () {
+    testWidgets('echoNullableUint64: non-null round-trips', (_) async {
       expect(tc.echoNullableUint64(42), 42);
     });
 
-    test('echoNullableUint64: null → null', () {
+    testWidgets('echoNullableUint64: null → null', (_) async {
       expect(tc.echoNullableUint64(null), isNull);
     });
 
-    test('echoNullableUint64: 0 is not confused with null', () {
+    testWidgets('echoNullableUint64: 0 is not confused with null', (_) async {
       expect(tc.echoNullableUint64(0), 0);
     });
   });
 
   group('L13 uint64 — stream items', () {
-    test('uint64Stream: emits sequential values from 0', () async {
+    testWidgets('uint64Stream: emits sequential values from 0', (_) async {
       final completer = Completer<List<int>>();
       final received = <int>[];
       final sub = tc.uint64Stream().listen((v) {
@@ -6623,7 +6585,7 @@ void main() {
       expect(items, [0, 1, 2, 3, 4]);
     });
 
-    test('nullableUint64Stream: alternates null and non-null', () async {
+    testWidgets('nullableUint64Stream: alternates null and non-null', (_) async {
       final completer = Completer<List<int?>>();
       final received = <int?>[];
       final sub = tc.nullableUint64Stream().listen((v) {
@@ -6645,61 +6607,61 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('N1 narrow scalar types — round-trip', () {
-    test('echoInt8: 127 (max int8) round-trips', () {
+    testWidgets('echoInt8: 127 (max int8) round-trips', (_) async {
       expect(tc.echoInt8(127), 127);
     });
-    test('echoInt8: -128 (min int8) round-trips', () {
+    testWidgets('echoInt8: -128 (min int8) round-trips', (_) async {
       expect(tc.echoInt8(-128), -128);
     });
-    test('echoInt8: 0 round-trips', () {
+    testWidgets('echoInt8: 0 round-trips', (_) async {
       expect(tc.echoInt8(0), 0);
     });
-    test('echoInt16: 32767 (max int16) round-trips', () {
+    testWidgets('echoInt16: 32767 (max int16) round-trips', (_) async {
       expect(tc.echoInt16(32767), 32767);
     });
-    test('echoInt16: -32768 (min int16) round-trips', () {
+    testWidgets('echoInt16: -32768 (min int16) round-trips', (_) async {
       expect(tc.echoInt16(-32768), -32768);
     });
-    test('echoInt32: 2147483647 (max int32) round-trips', () {
+    testWidgets('echoInt32: 2147483647 (max int32) round-trips', (_) async {
       expect(tc.echoInt32(2147483647), 2147483647);
     });
-    test('echoInt32: -2147483648 (min int32) round-trips', () {
+    testWidgets('echoInt32: -2147483648 (min int32) round-trips', (_) async {
       expect(tc.echoInt32(-2147483648), -2147483648);
     });
-    test('echoUint8: 255 (max uint8) round-trips', () {
+    testWidgets('echoUint8: 255 (max uint8) round-trips', (_) async {
       expect(tc.echoUint8(255), 255);
     });
-    test('echoUint8: 0 round-trips', () {
+    testWidgets('echoUint8: 0 round-trips', (_) async {
       expect(tc.echoUint8(0), 0);
     });
-    test('echoUint16: 65535 (max uint16) round-trips', () {
+    testWidgets('echoUint16: 65535 (max uint16) round-trips', (_) async {
       expect(tc.echoUint16(65535), 65535);
     });
-    test('echoUint32: 4294967295 (max uint32) round-trips', () {
+    testWidgets('echoUint32: 4294967295 (max uint32) round-trips', (_) async {
       expect(tc.echoUint32(4294967295), 4294967295);
     });
-    test('echoFloat: 0.5 round-trips within float precision', () {
+    testWidgets('echoFloat: 0.5 round-trips within float precision', (_) async {
       expect(tc.echoFloat(0.5), closeTo(0.5, 1e-6));
     });
-    test('echoFloat: negative float round-trips', () {
+    testWidgets('echoFloat: negative float round-trips', (_) async {
       expect(tc.echoFloat(-1.25), closeTo(-1.25, 1e-6));
     });
-    test('echoFloat: zero round-trips', () {
+    testWidgets('echoFloat: zero round-trips', (_) async {
       expect(tc.echoFloat(0.0), closeTo(0.0, 1e-10));
     });
-    test('echoNullableInt32: non-null round-trips', () {
+    testWidgets('echoNullableInt32: non-null round-trips', (_) async {
       expect(tc.echoNullableInt32(42), 42);
     });
-    test('echoNullableInt32: null round-trips', () {
+    testWidgets('echoNullableInt32: null round-trips', (_) async {
       expect(tc.echoNullableInt32(null), isNull);
     });
-    test('echoNullableInt32: max int32 round-trips', () {
+    testWidgets('echoNullableInt32: max int32 round-trips', (_) async {
       expect(tc.echoNullableInt32(2147483647), 2147483647);
     });
-    test('echoNullableFloat: non-null round-trips', () {
+    testWidgets('echoNullableFloat: non-null round-trips', (_) async {
       expect(tc.echoNullableFloat(1.5), closeTo(1.5, 1e-6));
     });
-    test('echoNullableFloat: null round-trips', () {
+    testWidgets('echoNullableFloat: null round-trips', (_) async {
       expect(tc.echoNullableFloat(null), isNull);
     });
   });
@@ -6709,7 +6671,7 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('N2 nullable primitive streams', () {
-    test('nullableIntStream: alternates null and non-null', () async {
+    testWidgets('nullableIntStream: alternates null and non-null', (_) async {
       final completer = Completer<List<int?>>();
       final received = <int?>[];
       final sub = tc.nullableIntStream().listen((v) {
@@ -6725,7 +6687,7 @@ void main() {
       expect(items[3], isNotNull);
     });
 
-    test('nullableDoubleStream: alternates null and non-null', () async {
+    testWidgets('nullableDoubleStream: alternates null and non-null', (_) async {
       final completer = Completer<List<double?>>();
       final received = <double?>[];
       final sub = tc.nullableDoubleStream().listen((v) {
@@ -6741,7 +6703,7 @@ void main() {
       expect(items[3], isNotNull);
     });
 
-    test('nullableBoolStream: sends null, true, false in rotation', () async {
+    testWidgets('nullableBoolStream: sends null, true, false in rotation', (_) async {
       final completer = Completer<List<bool?>>();
       final received = <bool?>[];
       final sub = tc.nullableBoolStream().listen((v) {
@@ -6762,54 +6724,54 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('N3 @NitroNativeAsync nullable returns', () {
-    test('nativeAsyncNullableInt: non-null round-trips', () async {
+    testWidgets('nativeAsyncNullableInt: non-null round-trips', (_) async {
       final result = await tc.nativeAsyncNullableInt(42);
       expect(result, 42);
     });
-    test('nativeAsyncNullableInt: null round-trips', () async {
+    testWidgets('nativeAsyncNullableInt: null round-trips', (_) async {
       final result = await tc.nativeAsyncNullableInt(null);
       expect(result, isNull);
     });
     // Boundary: 0 must not be confused with null (no sentinel values used).
     // The NitroOptInt64 packed struct [hasValue=1][value=0] distinguishes 0 from null.
-    test('nativeAsyncNullableInt: zero not confused with null', () async {
+    testWidgets('nativeAsyncNullableInt: zero not confused with null', (_) async {
       final result = await tc.nativeAsyncNullableInt(0);
       expect(result, 0);
     });
     // Negative values must pass through the malloc'd NitroOptInt64 struct correctly.
-    test('nativeAsyncNullableInt: negative value round-trips', () async {
+    testWidgets('nativeAsyncNullableInt: negative value round-trips', (_) async {
       final result = await tc.nativeAsyncNullableInt(-1);
       expect(result, -1);
     });
-    test('nativeAsyncNullableDouble: non-null round-trips', () async {
+    testWidgets('nativeAsyncNullableDouble: non-null round-trips', (_) async {
       final result = await tc.nativeAsyncNullableDouble(3.14);
       expect(result, closeTo(3.14, 1e-10));
     });
-    test('nativeAsyncNullableDouble: null round-trips', () async {
+    testWidgets('nativeAsyncNullableDouble: null round-trips', (_) async {
       final result = await tc.nativeAsyncNullableDouble(null);
       expect(result, isNull);
     });
     // 0.0 must not be confused with null (NaN was the old wrong sentinel).
-    test('nativeAsyncNullableDouble: zero not confused with null', () async {
+    testWidgets('nativeAsyncNullableDouble: zero not confused with null', (_) async {
       final result = await tc.nativeAsyncNullableDouble(0.0);
       expect(result, closeTo(0.0, 1e-15));
     });
     // Negative values verify the 8-byte IEEE float is copied correctly.
-    test('nativeAsyncNullableDouble: negative value round-trips', () async {
+    testWidgets('nativeAsyncNullableDouble: negative value round-trips', (_) async {
       final result = await tc.nativeAsyncNullableDouble(-3.14);
       expect(result, closeTo(-3.14, 1e-10));
     });
-    test('nativeAsyncNullableBool: non-null true round-trips', () async {
+    testWidgets('nativeAsyncNullableBool: non-null true round-trips', (_) async {
       final result = await tc.nativeAsyncNullableBool(true);
       expect(result, true);
     });
-    test('nativeAsyncNullableBool: non-null false round-trips', () async {
+    testWidgets('nativeAsyncNullableBool: non-null false round-trips', (_) async {
       // false=0 could be confused with null in an incorrect sentinel scheme.
       // NitroOptBool [hasValue=1][value=0] must survive the round-trip.
       final result = await tc.nativeAsyncNullableBool(false);
       expect(result, false);
     });
-    test('nativeAsyncNullableBool: null round-trips', () async {
+    testWidgets('nativeAsyncNullableBool: null round-trips', (_) async {
       final result = await tc.nativeAsyncNullableBool(null);
       expect(result, isNull);
     });
@@ -6836,7 +6798,7 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§72 Map<String, T?> — nullable values', () {
-    test('Map<String, int?> keeps null keys and values', () {
+    testWidgets('Map<String, int?> keeps null keys and values', (_) async {
       final m = tc.echoNullableIntMap({'a': 1, 'none': null, 'z': -9007199254740991});
       expect(m.length, 3);
       expect(m['a'], 1);
@@ -6845,7 +6807,7 @@ void main() {
       expect(m['z'], -9007199254740991);
     });
 
-    test('Map<String, double?>', () {
+    testWidgets('Map<String, double?>', (_) async {
       final m = tc.echoNullableDoubleMap({'pi': 3.5, 'none': null});
       expect(m.length, 2);
       expect(m['pi'], 3.5);
@@ -6853,7 +6815,7 @@ void main() {
       expect(m['none'], isNull);
     });
 
-    test('Map<String, bool?> distinguishes false from null', () {
+    testWidgets('Map<String, bool?> distinguishes false from null', (_) async {
       final m = tc.echoNullableBoolMap({'t': true, 'f': false, 'none': null});
       expect(m.length, 3);
       expect(m['t'], isTrue);
@@ -6862,7 +6824,7 @@ void main() {
       expect(m['none'], isNull);
     });
 
-    test('Map<String, String?> distinguishes empty string from null', () {
+    testWidgets('Map<String, String?> distinguishes empty string from null', (_) async {
       final m = tc.echoNullableStringMap({'s': 'hëllo', 'empty': '', 'none': null});
       expect(m.length, 3);
       expect(m['s'], 'hëllo');
@@ -6871,7 +6833,7 @@ void main() {
       expect(m['none'], isNull);
     });
 
-    test('all-null and empty maps round-trip', () {
+    testWidgets('all-null and empty maps round-trip', (_) async {
       final all = tc.echoNullableIntMap({'a': null, 'b': null});
       expect(all.length, 2);
       expect(all.values.every((v) => v == null), isTrue);
@@ -6887,7 +6849,7 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§73 @HybridStruct — nullable scalar fields', () {
-    test('all present round-trips', () {
+    testWidgets('all present round-trips', (_) async {
       final r = tc.echoOptScalars(TcOptScalars(count: 42, ratio: 1.5, flag: true, keep: 7));
       expect(r.count, 42);
       expect(r.ratio, 1.5);
@@ -6895,7 +6857,7 @@ void main() {
       expect(r.keep, 7);
     });
 
-    test('all absent round-trips as null, not as zero', () {
+    testWidgets('all absent round-trips as null, not as zero', (_) async {
       final r = tc.echoOptScalars(TcOptScalars(keep: 9));
       expect(r.count, isNull);
       expect(r.ratio, isNull);
@@ -6903,7 +6865,7 @@ void main() {
       expect(r.keep, 9, reason: 'the non-nullable neighbour must be unaffected');
     });
 
-    test('false and 0 are distinguished from null', () {
+    testWidgets('false and 0 are distinguished from null', (_) async {
       final r = tc.echoOptScalars(TcOptScalars(count: 0, ratio: 0.0, flag: false, keep: 1));
       expect(r.count, 0);
       expect(r.ratio, 0.0);
@@ -6913,7 +6875,7 @@ void main() {
       expect(r.flag, isNotNull);
     });
 
-    test('a mix of present and absent keeps each field independent', () {
+    testWidgets('a mix of present and absent keeps each field independent', (_) async {
       final r = tc.echoOptScalars(TcOptScalars(count: -1, flag: false, keep: 3));
       expect(r.count, -1);
       expect(r.ratio, isNull);
@@ -6921,14 +6883,14 @@ void main() {
       expect(r.keep, 3);
     });
 
-    test('extreme payloads survive alongside the presence byte', () {
+    testWidgets('extreme payloads survive alongside the presence byte', (_) async {
       final r = tc.echoOptScalars(TcOptScalars(count: -9007199254740991, ratio: -0.0, flag: true, keep: 9007199254740991));
       expect(r.count, -9007199254740991);
       expect(r.ratio, -0.0);
       expect(r.keep, 9007199254740991);
     });
 
-    test('200 round-trips stay stable (no drift in the byte)', () {
+    testWidgets('200 round-trips stay stable (no drift in the byte)', (_) async {
       for (var i = 0; i < 200; i++) {
         final r = tc.echoOptScalars(TcOptScalars(count: i.isEven ? i : null, keep: i));
         expect(r.count, i.isEven ? i : null);
@@ -6944,7 +6906,7 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§75 impl identity', () {
-    test('this platform compiled the implementation it was meant to', () {
+    testWidgets('this platform compiled the implementation it was meant to', (_) async {
       // Web is driven against the wasm that web/build_web.sh produced, which
       // nitrogen link points at web/src (the file holds real code).
       final expected = kIsWeb
@@ -6963,14 +6925,14 @@ void main() {
   });
 
   group('§74 @NitroNativeAsync — named optional nullable record param', () {
-    test('omitting the named param sends null', () async {
+    testWidgets('omitting the named param sends null', (_) async {
       final r = await tc.nativeAsyncPrintText('hello');
       expect(r.name, 'hello');
       expect(r.count, 5, reason: 'absent settings → native took the text-length branch');
       expect(r.enabled, isFalse);
     });
 
-    test('passing the named param round-trips it', () async {
+    testWidgets('passing the named param round-trips it', (_) async {
       final r = await tc.nativeAsyncPrintText(
         'doc',
         settings: TcConfig(name: 'ignored', count: 42, enabled: true, threshold: 1.5),
@@ -6981,16 +6943,16 @@ void main() {
       expect(r.threshold, 1.5);
     });
 
-    test('explicit null matches omission', () async {
+    testWidgets('explicit null matches omission', (_) async {
       expect((await tc.nativeAsyncPrintText('x', settings: null)).count, 1);
     });
 
-    test('unicode text survives alongside the optional param', () async {
+    testWidgets('unicode text survives alongside the optional param', (_) async {
       final r = await tc.nativeAsyncPrintText('héllo 😀');
       expect(r.name, 'héllo 😀');
     });
 
-    test('repeated calls alternating present/absent stay independent', () async {
+    testWidgets('repeated calls alternating present/absent stay independent', (_) async {
       for (var i = 0; i < 20; i++) {
         final r = i.isEven
             ? await tc.nativeAsyncPrintText('a' * (i + 1))
@@ -7014,7 +6976,7 @@ void main() {
       count: 1 << 40,
     );
 
-    test('every field round-trips', () {
+    testWidgets('every field round-trips', (_) async {
       final r = tc.echoRichStruct(sample());
       expect(r.label, 'rich ünï');
       expect(r.bytes, [0, 1, 254, 255]);
@@ -7026,7 +6988,7 @@ void main() {
       expect(r.count, 1 << 40);
     });
 
-    test('empty string and empty buffer', () {
+    testWidgets('empty string and empty buffer', (_) async {
       final r = tc.echoRichStruct(TcRichStruct(
         label: '',
         bytes: Uint8List(0),
@@ -7041,7 +7003,7 @@ void main() {
       expect(r.count, 0);
     });
 
-    test('all enum values keep the following fields intact', () {
+    testWidgets('all enum values keep the following fields intact', (_) async {
       for (final st in TcStatus.values) {
         final r = tc.echoRichStruct(TcRichStruct(
           label: 'x',
@@ -7056,7 +7018,7 @@ void main() {
       }
     });
 
-    test('200 round-trips stay stable', () {
+    testWidgets('200 round-trips stay stable', (_) async {
       for (var i = 0; i < 200; i++) {
         expect(tc.echoRichStruct(sample()).count, 1 << 40, reason: 'iteration $i');
       }
@@ -7191,7 +7153,7 @@ void main() {
     // On web the typed runners exist but throw; everything else is native.
     final web = kIsWeb;
 
-    test('reports which path this platform uses', () {
+    testWidgets('reports which path this platform uses', (_) async {
       if (web) {
         expect(hasNitroTypeCoverageBackgroundHost(), isFalse);
         return;
@@ -7201,7 +7163,7 @@ void main() {
       expect(host, expectHost, reason: 'Android/iOS start a headless engine; macOS/desktop use the isolate fallback');
     });
 
-    test('runs on a fresh isolate/engine and returns the result', () async {
+    testWidgets('runs on a fresh isolate/engine and returns the result', (_) async {
       if (web) {
         expect(() => runBgEchoInBackground('x'), throwsUnsupportedError);
         return;
@@ -7212,7 +7174,7 @@ void main() {
       expect(nitroBgMainMarker, 'main', reason: 'main isolate state untouched');
     }, timeout: const Timeout(Duration(minutes: 2)));
 
-    test('every type family and parameter shape crosses both ways', () async {
+    testWidgets('every type family and parameter shape crosses both ways', (_) async {
       if (web) return;
       final at = DateTime.fromMillisecondsSinceEpoch(1700000000123);
       final r = await runBgTransformInBackground(
@@ -7233,14 +7195,14 @@ void main() {
       expect(r.threshold, 6.5);
     }, timeout: const Timeout(Duration(minutes: 2)));
 
-    test('variants in and out (sync entry point)', () async {
+    testWidgets('variants in and out (sync entry point)', (_) async {
       if (web) return;
       expect(await runBgVariantInBackground(const TcEventTap(x: 3, y: 4)), isA<TcEventScroll>().having((e) => e.delta, 'delta', 7.0));
       expect(await runBgVariantInBackground(const TcEventScroll(delta: 2.0)), isA<TcEventResize>().having((e) => e.height, 'height', -2));
       expect(await runBgVariantInBackground(const TcEventResize(width: 9, height: 8)), isA<TcEventTap>().having((e) => e.x, 'x', 9));
     }, timeout: const Timeout(Duration(minutes: 2)));
 
-    test('nullable params, nullable list items, nullable struct, named required/optional', () async {
+    testWidgets('nullable params, nullable list items, nullable struct, named required/optional', (_) async {
       if (web) return;
       final r = await runBgNullableInBackground(null, [1, null, 3], TcPoint(x: 1.4, y: 2.6, z: 0), flag: true);
       expect(r['a'], [null]);
@@ -7254,33 +7216,33 @@ void main() {
       expect(r2['note'], [3]);
     }, timeout: const Timeout(Duration(minutes: 2)));
 
-    test('tuples and lists of tuples', () async {
+    testWidgets('tuples and lists of tuples', (_) async {
       if (web) return;
       final r = await runBgTuplesInBackground([(1, 'a'), (2, 'b')], (3, 'c'));
       expect(r, [(1, 'a'), (2, 'b'), (3, 'c'), (2, 'n')]);
       expect(await runBgTuplesInBackground(const [], null), [(0, 'n')]);
     }, timeout: const Timeout(Duration(minutes: 2)));
 
-    test('NitroAnyMap round-trips with its dynamic values', () async {
+    testWidgets('NitroAnyMap round-trips with its dynamic values', (_) async {
       if (web) return;
       final m = NitroAnyMap.fromDynamic({'i': 1, 'd': 2.5, 's': 'x', 'b': true, 'n': null, 'l': [1, 'two'], 'o': {'k': 'v'}});
       final r = await runBgAnyMapInBackground(m);
       expect(r.toDynamic(), m.toDynamic());
     }, timeout: const Timeout(Duration(minutes: 2)));
 
-    test('void return completes; a thrown error surfaces as HybridException', () async {
+    testWidgets('void return completes; a thrown error surfaces as HybridException', (_) async {
       if (web) return;
       await runBgVoidInBackground(3);
       await expectLater(runBgVoidInBackground(-1), throwsA(isA<HybridException>().having((e) => e.message, 'message', contains('must be >= 0'))));
       await expectLater(runBgThrowsInBackground('kaboom'), throwsA(isA<HybridException>().having((e) => e.message, 'message', contains('kaboom'))));
     }, timeout: const Timeout(Duration(minutes: 2)));
 
-    test('the background isolate can use the module itself', () async {
+    testWidgets('the background isolate can use the module itself', (_) async {
       if (web) return;
       expect(await runBgCallsModuleInBackground(20, 22), 42);
     }, timeout: const Timeout(Duration(minutes: 2)));
 
-    test('concurrent jobs complete independently, each with its own result', () async {
+    testWidgets('concurrent jobs complete independently, each with its own result', (_) async {
       if (web) return;
       final results = await Future.wait([
         runBgSlowInBackground(120),
@@ -7291,14 +7253,14 @@ void main() {
       expect(results, [120, 30, 60, 'z|fresh']);
     }, timeout: const Timeout(Duration(minutes: 3)));
 
-    test('sequential jobs after previous ones finished (engine/isolate teardown is clean)', () async {
+    testWidgets('sequential jobs after previous ones finished (engine/isolate teardown is clean)', (_) async {
       if (web) return;
       for (var i = 0; i < 5; i++) {
         expect(await runBgEchoInBackground('n$i'), 'n$i|fresh');
       }
     }, timeout: const Timeout(Duration(minutes: 3)));
 
-    test('large payloads (256 KiB bytes, 10k-element lists) cross intact', () async {
+    testWidgets('large payloads (256 KiB bytes, 10k-element lists) cross intact', (_) async {
       if (web) return;
       final bytes = Uint8List.fromList(List.generate(256 * 1024, (i) => i & 0xff));
       final r = await runBgTransformInBackground(
@@ -7329,7 +7291,7 @@ void main() {
       expect(activeNitroTypeCoverageBackgroundJobs(), 0, reason: 'every job left the table');
     }
 
-    test('a throwing entry surfaces a NitroBackgroundException with entry, message and remote stack', () async {
+    testWidgets('a throwing entry surfaces a NitroBackgroundException with entry, message and remote stack', (_) async {
       Object? caught;
       try {
         await runBgFailAppendInBackground('x1');
@@ -7349,14 +7311,14 @@ void main() {
       await waitForIdle();
     });
 
-    test('a failed job does not affect the next one on the same entry', () async {
+    testWidgets('a failed job does not affect the next one on the same entry', (_) async {
       await expectLater(runBgFailAppendInBackground('x2'), throwsA(isA<NitroBackgroundException>()));
       final line = await runBgAppendInBackground('after');
       expect(line, startsWith('after @'));
       await waitForIdle();
     });
 
-    test('10 concurrent jobs of the same entry each get their own result (engine ↔ job binding)', () async {
+    testWidgets('10 concurrent jobs of the same entry each get their own result (engine ↔ job binding)', (_) async {
       final results = await Future.wait(List.generate(10, (i) => runBgAppendInBackground('c$i')));
       for (var i = 0; i < 10; i++) {
         expect(results[i], startsWith('c$i @'), reason: 'result $i belongs to job $i');
@@ -7367,7 +7329,7 @@ void main() {
       await waitForIdle();
     });
 
-    test('slow and fast jobs run in parallel: the fast one resolves first', () async {
+    testWidgets('slow and fast jobs run in parallel: the fast one resolves first', (_) async {
       final order = <String>[];
       final slow = runBgSlowAppendInBackground('slow').then((_) => order.add('slow'));
       final fast = runBgAppendInBackground('fast').then((_) => order.add('fast'));
@@ -7376,7 +7338,7 @@ void main() {
       await waitForIdle();
     });
 
-    test('different entries at once: future, slow future, echo and a stream all complete', () async {
+    testWidgets('different entries at once: future, slow future, echo and a stream all complete', (_) async {
       final results = await Future.wait<Object>([
         runBgAppendInBackground('mixed'),
         runBgSlowAppendInBackground('mixed-slow'),
@@ -7392,14 +7354,14 @@ void main() {
       await waitForIdle();
     });
 
-    test('stream entry errors are NitroBackgroundException too', () async {
+    testWidgets('stream entry errors are NitroBackgroundException too', (_) async {
       Object? err;
       await runBgStreamThrowsInBackground(2).handleError((Object e) => err = e).drain<void>();
       expect(err, isA<NitroBackgroundException>().having((e) => e.entry, 'entry', 'bgStreamThrows'));
       expect((err! as NitroBackgroundException).stackTrace, isNotNull);
       await waitForIdle();
     });
-  });
+  }, skip: kIsWeb ? 'background entry points are not available on web' : false);
 
   group('§80 @NitroEntryPoint — any parameter kind: callbacks, handles, keyed maps, AnyNativeObject', () {
     Future<void> waitUntil(bool Function() cond, {String? reason}) async {
@@ -7412,7 +7374,7 @@ void main() {
 
     Future<void> waitForIdle() => waitUntil(() => activeNitroTypeCoverageBackgroundJobs() == 0, reason: 'every job left the table');
 
-    test('void callbacks proxy back to the caller, in order; an absent optional callback is fine', () async {
+    testWidgets('void callbacks proxy back to the caller, in order; an absent optional callback is fine', (_) async {
       final steps = <String>[];
       var done = 0;
       final n = await runBgProgressInBackground(5, (step, label) => steps.add('$step:$label'), onDone: () => done++);
@@ -7423,7 +7385,7 @@ void main() {
       await waitForIdle();
     });
 
-    test('a NativeHandle crosses by address; the caller keeps ownership', () async {
+    testWidgets('a NativeHandle crosses by address; the caller keeps ownership', (_) async {
       final handle = tc.acquireBuffer(64);
       tc.bufferFill(handle, 64, 0xAB);
       expect(await runBgHandleFirstByteInBackground(handle), 0xAB);
@@ -7431,7 +7393,7 @@ void main() {
       await waitForIdle();
     });
 
-    test('int- and enum-keyed maps round-trip, nested list values included', () async {
+    testWidgets('int- and enum-keyed maps round-trip, nested list values included', (_) async {
       final out = await runBgKeyedMapsInBackground({1: 'a', 7: 'b'}, {TcStatus.ok: 3, TcStatus.pending: 9});
       expect(out, {
         TcStatus.ok: [3, 2, 1, 7],
@@ -7439,12 +7401,12 @@ void main() {
       });
     });
 
-    test('AnyNativeObject by id; nullable handles inside a list', () async {
+    testWidgets('AnyNativeObject by id; nullable handles inside a list', (_) async {
       final r = await runBgAnyNativeInBackground(const AnyNativeObject(40), [null, NativeHandle<Void>.fromAddress(8), null, NativeHandle<Void>.fromAddress(16)]);
       expect(r.instanceId, 42);
     });
 
-    test('stream entry with a callback: ticks reported, items streamed, table idle after done', () async {
+    testWidgets('stream entry with a callback: ticks reported, items streamed, table idle after done', (_) async {
       final ticks = <int>[];
       final items = await runBgTickWithCallbackInBackground(4, ticks.add).toList();
       expect(items, [0, 10, 20, 30]);
@@ -7453,7 +7415,7 @@ void main() {
       await waitForIdle();
     });
 
-    test('struct and enum callback arguments, list of structs in and out', () async {
+    testWidgets('struct and enum callback arguments, list of structs in and out', (_) async {
       final seen = <String>[];
       final out = await runBgRecordCallbackInBackground(
         [TcPoint(x: 1, y: 2, z: 3), TcPoint(x: 4, y: 5, z: 6)],
@@ -7465,7 +7427,7 @@ void main() {
       await waitForIdle();
     });
 
-    test('20 concurrent callback jobs: every call reaches its own submitter', () async {
+    testWidgets('20 concurrent callback jobs: every call reaches its own submitter', (_) async {
       final counts = List.filled(20, 0);
       await Future.wait([
         for (var j = 0; j < 20; j++) runBgProgressInBackground(3, (_, _) => counts[j]++),
@@ -7473,7 +7435,7 @@ void main() {
       await waitUntil(() => counts.every((c) => c == 3), reason: 'counts: $counts');
       await waitForIdle();
     });
-  });
+  }, skip: kIsWeb ? 'background entry points are not available on web' : false);
 
   // ══════════════════════════════════════════════════════════════════════════
   // §85 string fast paths (nitro 0.7.7): Dart → native writes ASCII straight
@@ -7484,14 +7446,14 @@ void main() {
   // ══════════════════════════════════════════════════════════════════════════
 
   group('§85 string fast paths', () {
-    test('ASCII round-trips at every length 0..72', () {
+    testWidgets('ASCII round-trips at every length 0..72', (_) async {
       for (var len = 0; len <= 72; len++) {
         final s = String.fromCharCodes([for (var i = 0; i < len; i++) 0x20 + (i * 7) % 0x5f]);
         expect(tc.echoString(s), s, reason: 'len=$len');
       }
     });
 
-    test('a non-ASCII unit at every position falls back to UTF-8', () {
+    testWidgets('a non-ASCII unit at every position falls back to UTF-8', (_) async {
       const base = 'abcdefghijklmnopqrstuvwx';
       for (final odd in ['é', '€', '🚀', '\u0080']) {
         for (var i = 0; i <= base.length; i++) {
@@ -7501,21 +7463,104 @@ void main() {
       }
     });
 
-    test('0x7f stays on the ASCII path; a leading BOM survives', () {
+    testWidgets('0x7f stays on the ASCII path; a leading BOM survives', (_) async {
       for (final s in ['\u007f', 'a\u007fb', '\uFEFF', '\uFEFFabc', 'abc\uFEFF']) {
         expect(tc.echoString(s), s);
       }
     });
 
-    test('String? takes the same paths', () {
+    testWidgets('String? takes the same paths', (_) async {
       for (final s in [null, '', 'ascii only', 'ünïcödé', 'x' * 257]) {
         expect(tc.echoNullableString(s), s);
       }
     });
   });
 
+  // ══════════════════════════════════════════════════════════════════════════
+  // §86 annotated getters: method annotations on getters take the method path
+  // (Dart still reads them as getters; natively they stay properties).
+  // ══════════════════════════════════════════════════════════════════════════
+
+  group('§86 annotated getters', () {
+    testWidgets('@nitroFast getter', (_) async => expect(tc.fastLevel, 42));
+    // Swift/Kotlin answer 2.5 only on the main thread (-1 otherwise).
+    testWidgets('@mainThread getter runs on the main thread', (_) async => expect(tc.mainWidth, 2.5));
+    testWidgets('@nitroAsync getter', (_) async => expect(await tc.asyncLabel, 'async-getter'));
+    testWidgets('@nitroNativeAsync getter', (_) async => expect(await tc.nativeAsyncCount, 7));
+    testWidgets('@nitroFast read/write property', (_) async {
+      tc.fastCounter = 5;
+      expect(tc.fastCounter, 5);
+      tc.fastCounter = -9;
+      expect(tc.fastCounter, -9);
+    });
+    // Swift/Kotlin record -1 when either accessor runs off the main thread.
+    testWidgets('@mainThread read/write property runs both accessors on the main thread', (_) async {
+      tc.mainGain = 3.5;
+      expect(tc.mainGain, 3.5);
+    });
+    testWidgets('repeated and concurrent reads stay correct', (_) async {
+      final results = await Future.wait([for (var i = 0; i < 20; i++) tc.asyncLabel]);
+      expect(results, everyElement('async-getter'));
+      final counts = await Future.wait([for (var i = 0; i < 20; i++) tc.nativeAsyncCount]);
+      expect(counts, everyElement(7));
+      for (var i = 0; i < 1000; i++) {
+        expect(tc.fastLevel, 42);
+      }
+    });
+  });
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // §87 multi-module + shared types: TcSecond is a second native module; both
+  // modules use TcSharedVec / TcSharedKind / TcSharedTag from one type-only
+  // file (tc_shared.native.dart).
+  // ══════════════════════════════════════════════════════════════════════════
+
+  group('§87 multi-module + shared types', () {
+    // Bound after the WASM module loads: reading .instance while tests are
+    // registered throws on web and silently registers nothing.
+    late final TcSecond second;
+    setUpAll(() async {
+      await ensureTcSecondReady();
+      second = TcSecond.instance;
+    });
+
+    testWidgets('the second module has its own native registry', (_) async => expect(second.moduleId, 2));
+
+    testWidgets('a shared struct made by one module is accepted by the other', (_) async {
+      final v = tc.scaleVec(TcSharedVec(x: 1.5, y: -2), 2);
+      expect([v.x, v.y], [3.0, -4.0]);
+      final sum = second.addVec(v, TcSharedVec(x: 1, y: 1));
+      expect([sum.x, sum.y], [4.0, -3.0]);
+    });
+
+    testWidgets('a shared enum crosses both modules', (_) async {
+      expect(tc.kindAt(4), TcSharedKind.beta);
+      expect(second.nextKind(tc.kindAt(2)), TcSharedKind.alpha);
+      expect(second.nextKind(TcSharedKind.alpha), TcSharedKind.beta);
+    });
+
+    testWidgets('a shared record, sync and async', (_) async {
+      final bumped = second.bumpTag(TcSharedTag(name: 'ünï', weight: 41, codes: [1, 2, 3]));
+      expect([bumped.name, bumped.weight, bumped.codes], ['ünï', 42, [3, 2, 1]]);
+      final again = await second.bumpTagAsync(bumped);
+      expect([again.name, again.weight, again.codes], ['ünï', 43, [1, 2, 3]]);
+    });
+
+    testWidgets('a shared struct as a stream item', (_) async {
+      final got = <List<double>>[];
+      final sub = second.vecs.listen((v) => got.add([v.x, v.y]));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      second.emitVecs(5);
+      for (var i = 0; i < 100 && got.length < 5; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      await sub.cancel();
+      expect(got, [for (var i = 0; i < 5; i++) [i.toDouble(), -i.toDouble()]]);
+    });
+  });
+
   group('§84 coverage gaps', () {
-    test('typed-data and DateTime stream items arrive with the right element type', () async {
+    testWidgets('typed-data and DateTime stream items arrive with the right element type', (_) async {
       const n = 12;
       final bytes = <Uint8List>[];
       final floats = <Float32List>[];
@@ -7542,14 +7587,14 @@ void main() {
       }
     });
 
-    test('unsigned typed-data parameters keep their bits', () {
+    testWidgets('unsigned typed-data parameters keep their bits', (_) async {
       expect(tc.sumU16(Uint16List.fromList([65535, 1, 40000])), 105536);
       expect(tc.sumU32(Uint32List.fromList([4294967295, 1])), 4294967296);
       // Uint64List is not available under dart2js.
       if (!kIsWeb) expect(tc.sumU64(Uint64List.fromList([-1, 2])), 1, reason: 'uint64 wraps like C');
     });
 
-    test('remaining nullable typed-data parameters', () {
+    testWidgets('remaining nullable typed-data parameters', (_) async {
       expect(tc.nullableI16Length(null), -1);
       expect(tc.nullableI16Length(Int16List(3)), 3);
       expect(tc.nullableF64Length(null), -1);
@@ -7561,7 +7606,7 @@ void main() {
       }
     });
 
-    test('DateTime and String? async results', () async {
+    testWidgets('DateTime and String? async results', (_) async {
       final t = DateTime.fromMillisecondsSinceEpoch(1700000000123);
       expect((await tc.asyncDateTime(t)).millisecondsSinceEpoch, t.millisecondsSinceEpoch);
       expect((await tc.nativeAsyncDateTime(t)).millisecondsSinceEpoch, t.millisecondsSinceEpoch);
@@ -7570,7 +7615,7 @@ void main() {
       expect(await tc.nativeAsyncNullableString(''), '');
     });
 
-    test('double and String? properties round-trip', () {
+    testWidgets('double and String? properties round-trip', (_) async {
       tc.ratio = 2.5;
       expect(tc.ratio, 2.5);
       tc.ratio = -0.125;
@@ -7598,11 +7643,11 @@ void main() {
       'mixé ascii': 'ascii then ñ',
     };
 
-    test('String map: non-ASCII, emoji, empty and long keys/values', () {
+    testWidgets('String map: non-ASCII, emoji, empty and long keys/values', (_) async {
       expect(tc.echoStringMap(strings), strings);
     });
 
-    test('int / double / bool maps with non-ASCII keys', () {
+    testWidgets('int / double / bool maps with non-ASCII keys', (_) async {
       final ints = {'naïve': 1, '日本': -9007199254740991, 'ok': 9007199254740991, '': 0};
       expect(tc.echoIntMap(ints), ints);
       final doubles = {'π': 3.141592653589793, 'e': 2.718281828459045, 'ünïcode': -0.5};
@@ -7611,7 +7656,7 @@ void main() {
       expect(tc.echoBoolMap(bools), bools);
     });
 
-    test('nullable-value maps: nulls between non-ASCII entries', () {
+    testWidgets('nullable-value maps: nulls between non-ASCII entries', (_) async {
       final ns = <String, String?>{'ñ': null, '键': 'välue', 'a': null, 'b': '🚀'};
       expect(tc.echoNullableStringMap(ns), ns);
       final ni = <String, int?>{'ü': null, 'x': 7, '中': null};
@@ -7622,7 +7667,7 @@ void main() {
       expect(tc.echoNullableBoolMap(nb), nb);
     });
 
-    test('empty map and a 1000-entry mixed-script map round-trip', () {
+    testWidgets('empty map and a 1000-entry mixed-script map round-trip', (_) async {
       // Maps carry no order guarantee: native backends rebuild them in
       // unordered containers, so compare contents only.
       expect(tc.echoIntMap({}), isEmpty);
@@ -7632,7 +7677,7 @@ void main() {
   });
 
   group('§82 nullable typed-data parameters', () {
-    test('null arrives as null, empty as empty, values intact', () {
+    testWidgets('null arrives as null, empty as empty, values intact', (_) async {
       expect(tc.nullableBytesLength(null), -1);
       expect(tc.nullableBytesLength(Uint8List(0)), 0);
       expect(tc.nullableBytesLength(Uint8List.fromList([1, 2, 3])), 3);
@@ -7641,7 +7686,7 @@ void main() {
       expect(tc.nullableFloatsSum(Float32List.fromList([1.5, 2.5, -1])), 3.0);
     });
 
-    test('@nitroAsync (bridge dispatch copy) keeps null and empty apart', () async {
+    testWidgets('@nitroAsync (bridge dispatch copy) keeps null and empty apart', (_) async {
       expect(await tc.nullableBytesLengthAsync(null), -1);
       expect(await tc.nullableBytesLengthAsync(Uint8List(0)), 0);
       expect(await tc.nullableBytesLengthAsync(Uint8List(1000)), 1000);
@@ -7649,27 +7694,27 @@ void main() {
   });
 
   group('§81 FutureOr<T> signatures', () {
-    test('inline @nitroFast @nitroNativeAsync returns the value itself, no Future', () {
+    testWidgets('inline @nitroFast @nitroNativeAsync returns the value itself, no Future', (_) async {
       final r = tc.addIntsInlineOr(40, 2);
       expect(r, isA<int>());
       expect(r, 42);
       expect(r is Future, isFalse);
     });
 
-    test('dispatched @nitroAsync returns the bridge future as is', () async {
+    testWidgets('dispatched @nitroAsync returns the bridge future as is', (_) async {
       final r = tc.asyncIntOr(7);
       expect(r, isA<Future<int>>());
       expect(await r, 7);
       expect(await Future.wait([for (var i = 0; i < 32; i++) Future.value(tc.asyncIntOr(i))]), List.generate(32, (i) => i));
     });
 
-    test('@nitroNativeAsync returns the bridge future as is', () async {
+    testWidgets('@nitroNativeAsync returns the bridge future as is', (_) async {
       final r = tc.nativeAsyncStringOr('héllo');
       expect(r, isA<Future<String>>());
       expect(await r, 'héllo');
     });
 
-    test('a disposed instance throws synchronously (no async wrapper to fail)', () {
+    testWidgets('a disposed instance throws synchronously (no async wrapper to fail)', (_) async {
       final tc2 = NitroTypeCoverage.getInstance('§81-dispose');
       tc2.dispose();
       expect(() => tc2.addIntsInlineOr(1, 1), throwsA(isA<StateError>()));
@@ -7679,7 +7724,7 @@ void main() {
   });
 
   group('§79 `...Fast` hot paths + NativeHandle parameters (GH #51/#52)', () {
-    test('Fast scalar shapes: int, void, double, bool, enum, nullable', () {
+    testWidgets('Fast scalar shapes: int, void, double, bool, enum, nullable', (_) async {
       expect(tc.addIntsFast(40, 2), 42);
       expect(() => tc.touchFast(), returnsNormally);
       expect(tc.scaleFast(2.5, 4.0), 10.0);
@@ -7691,24 +7736,29 @@ void main() {
       expect(tc.optIncFast(null), isNull);
     });
 
-    test('Fast method with a String argument keeps the arena path and works', () {
+    testWidgets('Fast method with a String argument keeps the arena path and works', (_) async {
       expect(tc.strLenFast(''), 0);
       expect(tc.strLenFast('héllo'), 6, reason: 'UTF-8 byte length');
       expect(tc.strLenFast('x' * 10000), 10000);
     });
 
-    test('edge: a Fast method that throws natively is swallowed, and the NEXT call is clean', () {
-      // Fast = no error-slot read. The bridge clears the slot at the start of
-      // every call, so the swallowed error can never be attributed to a later
-      // fallible method.
+    testWidgets('edge: a Fast method that throws natively surfaces in debug only, and the NEXT call is clean', (_) async {
+      // Fast = bare call; the error slot is read inside an assert, so debug
+      // builds (this suite) surface the throw and profile/release swallow it.
+      // The bridge clears the slot at the start of every call, so a swallowed
+      // error can never be attributed to a later fallible method.
       expect(tc.throwsFast(7), 7);
-      expect(() => tc.throwsFast(-1), returnsNormally, reason: 'Fast contract: nothing reads the slot');
+      expect(
+        () => tc.throwsFast(-1),
+        kDebugMode ? throwsA(isA<HybridException>()) : returnsNormally,
+        reason: 'Fast contract: debug-only error check',
+      );
       expect(tc.addInts(1, 2, 3), 6, reason: 'a checked call right after is unaffected');
       expect(() => tc.throwNative('own error'), throwsA(isA<HybridException>().having((e) => e.message, 'message', contains('own error'))));
       expect(tc.throwsFast(5), 5);
     });
 
-    test('NativeHandle parameter: plain (leaf-bound) and Fast methods share one buffer', () {
+    testWidgets('NativeHandle parameter: plain (leaf-bound) and Fast methods share one buffer', (_) async {
       final buf = tc.acquireBuffer(64);
       expect(tc.bufferFill(buf, 64, 0xAB), 64);
       expect(tc.bufferFirstByteFast(buf), 0xAB);
@@ -7716,20 +7766,20 @@ void main() {
       expect(tc.bufferFirstByteFast(buf), 0x01);
     });
 
-    test('edge: zero-size fill is a no-op', () {
+    testWidgets('edge: zero-size fill is a no-op', (_) async {
       final buf = tc.acquireBuffer(8);
       tc.bufferFill(buf, 8, 0x5A);
       expect(tc.bufferFill(buf, 0, 0xFF), 0);
       expect(tc.bufferFirstByteFast(buf), 0x5A, reason: 'untouched');
     });
 
-    test('edge: handles from an async acquire work with sync Fast calls', () async {
+    testWidgets('edge: handles from an async acquire work with sync Fast calls', (_) async {
       final buf = await tc.asyncAcquireBuffer(32);
       expect(tc.bufferFill(buf, 32, 0x42), 32);
       expect(tc.bufferFirstByteFast(buf), 0x42);
     });
 
-    test('100k Fast calls in a tight loop: correct and allocation-stable', () {
+    testWidgets('100k Fast calls in a tight loop: correct and allocation-stable', (_) async {
       var acc = 0;
       for (var i = 0; i < 100000; i++) {
         acc += tc.addIntsFast(i, 1);
@@ -7744,7 +7794,7 @@ void main() {
       expect(reads, 900000);
     });
 
-    test('@nitroFast annotation: same contract without the name suffix', () {
+    testWidgets('@nitroFast annotation: same contract without the name suffix', (_) async {
       expect(tc.addIntsHot(20, 22), 42);
       final buf = tc.acquireBuffer(4);
       tc.bufferFill(buf, 4, 0xC3);
@@ -7756,14 +7806,14 @@ void main() {
       expect(acc, 50000 * 49999 ~/ 2);
     });
 
-    test('edge: Fast methods still guard against use after dispose', () {
+    testWidgets('edge: Fast methods still guard against use after dispose', (_) async {
       final own = NitroTypeCoverage.getInstance('§79-dispose');
       expect(own.addIntsFast(1, 1), 2);
       own.dispose();
       expect(() => own.addIntsFast(1, 1), throwsA(isA<StateError>()), reason: 'checkDisposed() is kept on the bare body');
       expect(() => own.touchFast(), throwsA(isA<StateError>()));
     });
-    test('@nitroFast + @nitroNativeAsync: Future signature completes inline, well under the port round-trip', () async {
+    testWidgets('@nitroFast + @nitroNativeAsync: Future signature completes inline, well under the port round-trip', (_) async {
       expect(await tc.addIntsInline(40, 2), 42);
       expect(await tc.addIntsInline(-1, 1), 0);
       if (kIsWeb) return; // no ports on web: nothing to compare against
@@ -7785,7 +7835,7 @@ void main() {
   group('§77 @NitroEntryPoint — streams from the background + persistence', () {
     final web = kIsWeb;
 
-    test('a Stream<int> entry streams items in order then completes', () async {
+    testWidgets('a Stream<int> entry streams items in order then completes', (_) async {
       if (web) {
         expect(() => runBgTicksInBackground(3), throwsUnsupportedError);
         return;
@@ -7793,14 +7843,14 @@ void main() {
       expect(await runBgTicksInBackground(5).toList(), [0, 1, 2, 3, 4]);
     }, timeout: const Timeout(Duration(minutes: 2)));
 
-    test('typed stream items (struct) decode per item', () async {
+    testWidgets('typed stream items (struct) decode per item', (_) async {
       if (web) return;
       final pts = await runBgPointsInBackground(3).toList();
       expect(pts.map((p) => p.x), [0.0, 1.0, 2.0]);
       expect(pts.map((p) => p.y), [0.0, 2.0, 4.0]);
     }, timeout: const Timeout(Duration(minutes: 2)));
 
-    test('an error mid-stream delivers the earlier items then a HybridException', () async {
+    testWidgets('an error mid-stream delivers the earlier items then a HybridException', (_) async {
       if (web) return;
       final got = <int>[]; Object? err;
       await for (final v in runBgStreamThrowsInBackground(3).handleError((Object e) => err = e)) {
@@ -7810,7 +7860,7 @@ void main() {
       expect(err, isA<HybridException>().having((e) => e.message, 'message', contains('stream boom')));
     }, timeout: const Timeout(Duration(minutes: 2)));
 
-    test('cancelling the subscription stops an endless producer; later jobs still work', () async {
+    testWidgets('cancelling the subscription stops an endless producer; later jobs still work', (_) async {
       if (web) return;
       final got = <int>[];
       final done = Completer<void>();
@@ -7829,19 +7879,19 @@ void main() {
       expect(await runBgEchoInBackground('after-cancel'), 'after-cancel|fresh');
     }, timeout: const Timeout(Duration(minutes: 2)));
 
-    test('two streams run concurrently and stay separate', () async {
+    testWidgets('two streams run concurrently and stay separate', (_) async {
       if (web) return;
       final r = await Future.wait([runBgTicksInBackground(4).toList(), runBgTicksInBackground(2).toList()]);
       expect(r, [[0, 1, 2, 3], [0, 1]]);
     }, timeout: const Timeout(Duration(minutes: 2)));
 
-    test('sync and async entries both work (explicit)', () async {
+    testWidgets('sync and async entries both work (explicit)', (_) async {
       if (web) return;
       expect(await runBgVariantInBackground(const TcEventTap(x: 1, y: 1)), isA<TcEventScroll>(), reason: 'sync entry');
       expect(await runBgEchoInBackground('async'), 'async|fresh', reason: 'async entry');
     }, timeout: const Timeout(Duration(minutes: 2)));
 
-    test('a job persists its result where the app can read it later', () async {
+    testWidgets('a job persists its result where the app can read it later', (_) async {
       if (web) return;
       await clearBgResult();
       final line = await runBgPersistInBackground('from test');

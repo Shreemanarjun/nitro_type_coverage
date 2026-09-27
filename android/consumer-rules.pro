@@ -9,6 +9,9 @@
 -keep,includedescriptorclasses class nitro.nitro_type_coverage_module.** {
     *;
 }
+-keep,includedescriptorclasses class nitro.tc_second_module.** {
+    *;
+}
 -keep,includedescriptorclasses class nitro.nitro_type_coverage.** {
     *;
 }

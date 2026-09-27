@@ -8,7 +8,8 @@
 #
 # Records the generated bridge each module was built against; `nitrogen doctor`
 # warns when a bridge has been regenerated since this script was written.
-# NITRO_BRIDGE_CHECKSUM nitro_type_coverage 71b3fe46606efc1d
+# NITRO_BRIDGE_CHECKSUM nitro_type_coverage a81076c0a92c0f91
+# NITRO_BRIDGE_CHECKSUM tc_second e8a84b001bba86be
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -44,3 +45,15 @@ em++ -O2 --no-entry -fwasm-exceptions $THREAD_FLAGS \
   -sEXPORTED_FUNCTIONS=_malloc,_free \
   -o "$OUT/nitro_type_coverage.js"
 echo "built $OUT/nitro_type_coverage.js + $OUT/nitro_type_coverage.wasm"
+
+# tc_second: web-specific impl
+em++ -O2 --no-entry -fwasm-exceptions $THREAD_FLAGS \
+  -Isrc -Isrc/native -I"$GEN" \
+  "$GEN/tc_second.bridge.g.cpp" web/src/HybridTcSecond.cpp \
+  -sMODULARIZE=1 -sEXPORT_NAME=createTcSecondModule \
+  -sALLOW_MEMORY_GROWTH=1 -sALLOW_TABLE_GROWTH=1 \
+  -sWASM_BIGINT=1 -sENVIRONMENT=web \
+  -sEXPORTED_RUNTIME_METHODS=addFunction,removeFunction,wasmExports,wasmMemory,HEAPU8 \
+  -sEXPORTED_FUNCTIONS=_malloc,_free \
+  -o "$OUT/tc_second.js"
+echo "built $OUT/tc_second.js + $OUT/tc_second.wasm"

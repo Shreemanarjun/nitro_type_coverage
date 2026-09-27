@@ -27,6 +27,7 @@ set(nitro_type_coverage_bundled_libraries
   # Defined in ../src/CMakeLists.txt.
   # This can be changed to accommodate different builds.
   $<TARGET_FILE:nitro_type_coverage>
+  $<TARGET_FILE:tc_second>
   PARENT_SCOPE
 )
 

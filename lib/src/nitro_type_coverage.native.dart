@@ -7,6 +7,7 @@ import 'package:nitro/nitro.dart';
 // resolves to the dart:ffi impl natively and to the WASM bridge on web.
 import 'nitro_type_coverage.platform.g.dart';
 import 'bg_persist.dart';
+import 'tc_shared.native.dart';
 
 part 'nitro_type_coverage.g.dart';
 
@@ -554,6 +555,37 @@ abstract class NitroTypeCoverage extends HybridObject {
 
   String? get label;
   set label(String? value);
+
+  // ── §86: annotated getters ─────────────────────────────────────────────────
+  // Method annotations on getters take the method path; natively they stay
+  // properties (Swift var, Kotlin val, C++ get_x()).
+  @nitroFast
+  int get fastLevel; // 42
+
+  @mainThread
+  double get mainWidth; // 2.5
+
+  @nitroAsync
+  Future<String> get asyncLabel; // 'async-getter'
+
+  @nitroNativeAsync
+  Future<int> get nativeAsyncCount; // 7
+
+  // Read/write properties: per-accessor @nitroFast / @mainThread.
+  @nitroFast
+  int get fastCounter;
+  @nitroFast
+  set fastCounter(int value);
+
+  @mainThread
+  double get mainGain;
+  @mainThread
+  set mainGain(double value);
+
+  // ── §87: shared types, used by this module and TcSecond ───────────────────
+  TcSharedVec scaleVec(TcSharedVec v, double k); // (x * k, y * k)
+  TcSharedKind kindAt(int index); // TcSharedKind.values[index % 3]
+
   double scaleFast(double v, double factor);
   bool notFast(bool v);
   TcStatus nextStatusFast(TcStatus s);

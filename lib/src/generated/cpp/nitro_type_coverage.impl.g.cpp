@@ -906,6 +906,16 @@ public:
         throw std::runtime_error("Not implemented: nativeAsyncNullableString");
     }
 
+    TcSharedVec scaleVec(const TcSharedVec& v, double k) override {
+        // TODO: implement scaleVec
+        throw std::runtime_error("Not implemented: scaleVec");
+    }
+
+    TcSharedKind kindAt(int64_t index) override {
+        // TODO: implement kindAt
+        throw std::runtime_error("Not implemented: kindAt");
+    }
+
     double scaleFast(double v, double factor) override {
         // TODO: implement scaleFast
         throw std::runtime_error("Not implemented: scaleFast");
@@ -1188,6 +1198,33 @@ public:
         throw std::runtime_error("Not implemented: configureNullableBoolStream");
     }
 
+    int64_t get_fastLevel() const override {
+        // TODO: implement fastLevel
+        throw std::runtime_error("Not implemented: fastLevel");
+        // return 0;
+    }
+
+    double get_mainWidth() const override {
+        // TODO: implement mainWidth
+        throw std::runtime_error("Not implemented: mainWidth");
+        // return 0.0;
+    }
+
+    std::string get_asyncLabel() const override {
+        // TODO: implement asyncLabel
+        throw std::runtime_error("Not implemented: asyncLabel");
+        // return "";
+    }
+
+    void get_nativeAsyncCount(NitroError* _nitro_err, int64_t dartPort) override {
+        // TODO: on error, populate _nitro_err (hasError/name/message via strdup) before posting.
+        // TODO: post result via Dart_PostCObject_DL(dartPort, ...)
+        // Nullable result? Post EITHER Dart_CObject_kNull OR kInt64 with
+        // value 0 — both decode to Dart null. Non-nullable results must
+        // always post a real encoded value.
+        throw std::runtime_error("Not implemented: nativeAsyncCount");
+    }
+
     // ── Properties ───────────────────────────────────────────────────────────
 
     int64_t get_precision() const override {
@@ -1278,6 +1315,26 @@ public:
     void set_label(const std::optional<std::string>& value) override {
         // TODO: implement set_label
         throw std::runtime_error("Not implemented: set_label");
+    }
+
+    int64_t get_fastCounter() const override {
+        // TODO: implement get_fastCounter
+        throw std::runtime_error("Not implemented: get_fastCounter");
+    }
+
+    void set_fastCounter(int64_t value) override {
+        // TODO: implement set_fastCounter
+        throw std::runtime_error("Not implemented: set_fastCounter");
+    }
+
+    double get_mainGain() const override {
+        // TODO: implement get_mainGain
+        throw std::runtime_error("Not implemented: get_mainGain");
+    }
+
+    void set_mainGain(double value) override {
+        // TODO: implement set_mainGain
+        throw std::runtime_error("Not implemented: set_mainGain");
     }
 
     NitroCppBuffer get_currentEvent() const override {

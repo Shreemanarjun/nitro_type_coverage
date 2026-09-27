@@ -387,6 +387,21 @@ public class NitroTypeCoverageImpl: NSObject, HybridNitroTypeCoverageProtocol {
     public func nativeAsyncNullableString(value: String?) async throws -> String? { value }
     public var ratio: Double = 0
     public var label: String? = nil
+    // §86 annotated getters: still Swift properties.
+    public var fastLevel: Int64 { 42 }
+    public var mainWidth: Double { Thread.isMainThread ? 2.5 : -1 }
+    public var asyncLabel: String { get async throws { "async-getter" } }
+    public var nativeAsyncCount: Int64 { get async throws { 7 } }
+    // §87 shared types
+    public func scaleVec(v: TcSharedVec, k: Double) -> TcSharedVec { TcSharedVec(x: v.x * k, y: v.y * k) }
+    public func kindAt(index: Int64) -> TcSharedKind { TcSharedKind(rawValue: index % 3)! }
+    public var fastCounter: Int64 = 0
+    private var _mainGain: Double = 0
+    // -1 records an accessor that ran off the main thread.
+    public var mainGain: Double {
+        get { Thread.isMainThread ? _mainGain : -1 }
+        set { _mainGain = Thread.isMainThread ? newValue : -1 }
+    }
     public func scaleFast(v: Double, factor: Double) -> Double { v * factor }
     public func notFast(v: Bool) -> Bool { !v }
     public func nextStatusFast(s: TcStatus) -> TcStatus { TcStatus(rawValue: (s.rawValue + 1) % 3)! }
@@ -671,4 +686,19 @@ public class NitroTypeCoverageImpl: NSObject, HybridNitroTypeCoverageProtocol {
             }
         }
     }
+}
+
+// §87: the second module (Swift on iOS), on the shared types.
+public class TcSecondModuleImpl: HybridTcSecondProtocol {
+    private let _vecs = PassthroughSubject<TcSharedVec, Never>()
+    public init() {}
+    public func addVec(a: TcSharedVec, b: TcSharedVec) -> TcSharedVec { TcSharedVec(x: a.x + b.x, y: a.y + b.y) }
+    public func nextKind(kind: TcSharedKind) -> TcSharedKind { TcSharedKind(rawValue: (kind.rawValue + 1) % 3)! }
+    public func bumpTag(tag: TcSharedTag) -> TcSharedTag { TcSharedTag(name: tag.name, weight: tag.weight + 1, codes: tag.codes.reversed()) }
+    public func bumpTagAsync(tag: TcSharedTag) async throws -> TcSharedTag { bumpTag(tag: tag) }
+    public func emitVecs(count: Int64) {
+        for i in 0..<count { _vecs.send(TcSharedVec(x: Double(i), y: -Double(i))) }
+    }
+    public var moduleId: Int64 { 2 }
+    public var vecs: AnyPublisher<TcSharedVec, Never> { _vecs.eraseToAnyPublisher() }
 }

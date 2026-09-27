@@ -1,4 +1,7 @@
 export 'src/nitro_type_coverage.native.dart';
+export 'src/tc_shared.native.dart';
+export 'src/tc_second.native.dart';
+export 'src/tc_second.platform.g.dart' show ensureTcSecondReady;
 // On web the WASM module loads asynchronously, so callers MUST await this
 // before touching NitroTypeCoverage.instance. It is a no-op on every native
 // platform, which makes `await ensureNitroTypeCoverageReady()` in main() the

@@ -827,6 +827,20 @@ public:
     double _ratio84 = 0.0;
     std::optional<std::string> _label84;
     double get_ratio() const override { return _ratio84; }
+    // §86 annotated getters: still get_x() members.
+    int64_t get_fastLevel() const override { return 42; }
+    double get_mainWidth() const override { return 2.5; }
+    std::string get_asyncLabel() const override { return "async-getter"; }
+    void get_nativeAsyncCount(NitroError*, int64_t dartPort) override { nitro_post_int64(dartPort, 7); }
+    // §87 shared types
+    TcSharedVec scaleVec(const TcSharedVec& v, double k) override { return TcSharedVec{v.x * k, v.y * k}; }
+    TcSharedKind kindAt(int64_t index) override { return (TcSharedKind)(index % 3); }
+    int64_t _fastCounter86 = 0;
+    double _mainGain86 = 0.0;
+    int64_t get_fastCounter() const override { return _fastCounter86; }
+    void set_fastCounter(int64_t value) override { _fastCounter86 = value; }
+    double get_mainGain() const override { return _mainGain86; }
+    void set_mainGain(double value) override { _mainGain86 = value; }
     void set_ratio(double value) override { _ratio84 = value; }
     std::optional<std::string> get_label() const override { return _label84; }
     void set_label(const std::optional<std::string>& value) override { _label84 = value; }
