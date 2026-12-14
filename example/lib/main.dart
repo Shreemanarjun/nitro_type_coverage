@@ -27,7 +27,6 @@ Future<void> main() async {
   NitroConfig.instance
     ..debugMode = true
     ..timelineTracingEnabled = true
-    ..isolatePoolSize = 4
     ..logLevel = NitroLogLevel.verbose
     ..slowCallThresholdUs = 16000;
   // On web the WASM module is fetched from the plugin's asset bundle, so the

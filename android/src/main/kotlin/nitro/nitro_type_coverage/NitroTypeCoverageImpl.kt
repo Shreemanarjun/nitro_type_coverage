@@ -246,7 +246,8 @@ class NitroTypeCoverageImpl : HybridNitroTypeCoverageSpec {
     private var _batchIntJob: kotlinx.coroutines.Job? = null
     override val batchIntStream: kotlinx.coroutines.flow.Flow<Long> = _batchIntChannel.receiveAsFlow()
     override fun configureBatchStream(from: Long, count: Long) {
-        _batchIntJob?.cancel()
+        // Wait for the previous sender before draining: its loop never suspends, so a cancel does not stop it and it would refill the channel.
+        _batchIntJob?.let { kotlinx.coroutines.runBlocking { it.join() } }
         while (_batchIntChannel.tryReceive().isSuccess) { }
         _batchIntJob = CoroutineScope(Dispatchers.Default).launch {
             for (i in 0 until count) { _batchIntChannel.send(from + i) }
@@ -257,7 +258,8 @@ class NitroTypeCoverageImpl : HybridNitroTypeCoverageSpec {
     private var _batchDoubleJob: kotlinx.coroutines.Job? = null
     override val batchDoubleStream: kotlinx.coroutines.flow.Flow<Double> = _batchDoubleChannel.receiveAsFlow()
     override fun configureBatchDoubleStream(values: List<Double>) {
-        _batchDoubleJob?.cancel()
+        // Wait for the previous sender before draining: its loop never suspends, so a cancel does not stop it and it would refill the channel.
+        _batchDoubleJob?.let { kotlinx.coroutines.runBlocking { it.join() } }
         while (_batchDoubleChannel.tryReceive().isSuccess) { }
         _batchDoubleJob = CoroutineScope(Dispatchers.Default).launch {
             for (v in values) { _batchDoubleChannel.send(v) }
@@ -268,7 +270,8 @@ class NitroTypeCoverageImpl : HybridNitroTypeCoverageSpec {
     private var _batchBoolJob: kotlinx.coroutines.Job? = null
     override val batchBoolStream: kotlinx.coroutines.flow.Flow<Boolean> = _batchBoolChannel.receiveAsFlow()
     override fun configureBatchBoolStream(values: List<Boolean>) {
-        _batchBoolJob?.cancel()
+        // Wait for the previous sender before draining: its loop never suspends, so a cancel does not stop it and it would refill the channel.
+        _batchBoolJob?.let { kotlinx.coroutines.runBlocking { it.join() } }
         while (_batchBoolChannel.tryReceive().isSuccess) { }
         _batchBoolJob = CoroutineScope(Dispatchers.Default).launch {
             for (v in values) { _batchBoolChannel.send(v) }
@@ -341,8 +344,12 @@ class NitroTypeCoverageImpl : HybridNitroTypeCoverageSpec {
     override fun onDoubleEvent(doubleCb: (p0: Double) -> Unit) { doubleCb(2.71828) }
 
     // ── Stream control ────────────────────────────────────────────────────────
+    private var _streamJob: kotlinx.coroutines.Job? = null
     override fun configureStream(from: Long, count: Long) {
-        CoroutineScope(Dispatchers.Default).launch {
+        // Stop the previous burst first: one that its subscriber cancelled mid-way
+        // is still emitting, and its remaining items would reach the next subscriber.
+        _streamJob?.let { kotlinx.coroutines.runBlocking { it.cancel(); it.join() } }
+        _streamJob = CoroutineScope(Dispatchers.Default).launch {
             for (i in 0 until count) {
                 val v = from + i
                 _intStream.emit(v)

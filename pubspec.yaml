@@ -12,7 +12,7 @@ dependencies:
     sdk: flutter
 
   plugin_platform_interface: ^2.0.2
-  nitro: ^0.7.7
+  nitro: ^0.9.3
 
 dev_dependencies:
   test: ^1.25.8
@@ -21,7 +21,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   build_runner: ^2.4.0
-  nitro_generator: ^0.7.7
+  nitro_generator: ^0.9.3
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -88,19 +88,3 @@ flutter:
   #
   # For details regarding fonts in packages, see
   # https://flutter.dev/to/font-from-package
-
-# Temporary while nitro_generator 0.5.5 (desktop C++ fixes) is unpublished —
-# remove once 0.5.5 is on pub.dev.
-dependency_overrides:
-  nitro:
-    path: ../../flutter_package/nitro_ecosystem/packages/nitro
-  nitro_generator:
-    path: ../../flutter_package/nitro_ecosystem/packages/nitro_generator
-  nitro_annotations:
-    path: ../../flutter_package/nitro_ecosystem/packages/nitro_annotations
-  # build_runner's auto-patching `nitrogen link` runs through nitrogen_cli.
-  # Without this override it resolved the PUBLISHED CLI, which re-copied
-  # nitro_wasm_compat.h into the Apple SPM include dir after a local run had
-  # removed it — and that header's #error guard fails the macOS/iOS build.
-  nitrogen_cli:
-    path: ../../flutter_package/nitro_ecosystem/packages/nitrogen_cli

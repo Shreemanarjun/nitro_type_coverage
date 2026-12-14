@@ -11,11 +11,6 @@ library;
 import 'package:test/test.dart';
 
 import 'package:nitro_type_coverage/nitro_type_coverage.dart';
-// ensureTcSecondReady lives in the generated platform shim. It is imported
-// directly because a package barrel does not necessarily re-export it — add
-// `export 'src/tc_second.platform.g.dart';` to the barrel if you want callers of
-// your package to reach it too (web callers must await it before first use).
-import 'package:nitro_type_coverage/src/tc_second.platform.g.dart';
 
 void main() {
   setUpAll(() async {

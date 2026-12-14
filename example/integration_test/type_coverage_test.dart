@@ -4983,6 +4983,9 @@ void main() {
       tc.configureStream(0, 50);
       await fifthItem.future.timeout(const Duration(seconds: 2));
       await sub1.cancel();
+      // Stop the first burst: the fixture keeps emitting after its subscriber
+      // cancels, and on a fast device its tail reaches the next subscriber.
+      tc.configureStream(0, 0);
 
       final received = <int>[];
       final done = Completer<void>();

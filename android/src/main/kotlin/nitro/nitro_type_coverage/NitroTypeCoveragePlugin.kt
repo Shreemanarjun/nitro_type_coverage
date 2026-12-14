@@ -27,17 +27,21 @@ class NitroTypeCoveragePlugin : FlutterPlugin, ActivityAware {
 
     override fun onAttachedToActivity(binding: ActivityPluginBinding) {
         NitroTypeCoverageJniBridge.onActivityAttached(binding.activity)
+        TcSecondJniBridge.onActivityAttached(binding.activity)
     }
 
     override fun onDetachedFromActivityForConfigChanges() {
         NitroTypeCoverageJniBridge.onActivityDetached()
+        TcSecondJniBridge.onActivityDetached()
     }
 
     override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
         NitroTypeCoverageJniBridge.onActivityAttached(binding.activity)
+        TcSecondJniBridge.onActivityAttached(binding.activity)
     }
 
     override fun onDetachedFromActivity() {
         NitroTypeCoverageJniBridge.onActivityDetached()
+        TcSecondJniBridge.onActivityDetached()
     }
 }

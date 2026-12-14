@@ -105,19 +105,19 @@ public class NitroTypeCoverageImpl: NSObject, HybridNitroTypeCoverageProtocol {
     public func echoNullableBoolSafe(value: NitroNullableBool) -> NitroNullableBool { value }
 
     // ── Maps (§24 + L4) ──────────────────────────────────────────────────────
-    public func echoIntMap(value: Any) -> Any { value }
-    public func echoStringMap(value: Any) -> Any { value }
-    public func echoDoubleMap(value: Any) -> Any { value }
-    public func echoBoolMap(value: Any) -> Any { value }
+    public func echoIntMap(value: [String: Int64]) -> [String: Int64] { value }
+    public func echoStringMap(value: [String: String]) -> [String: String] { value }
+    public func echoDoubleMap(value: [String: Double]) -> [String: Double] { value }
+    public func echoBoolMap(value: [String: Bool]) -> [String: Bool] { value }
     // §72: nullable map values — the shared codec carries tag 0 as NSNull,
     // so the pass-through echo needs no special handling.
     public func echoOptScalars(value: TcOptScalars) -> TcOptScalars { value }
-    public func echoNullableIntMap(value: Any) -> Any { value }
-    public func echoNullableDoubleMap(value: Any) -> Any { value }
-    public func echoNullableBoolMap(value: Any) -> Any { value }
-    public func echoNullableStringMap(value: Any) -> Any { value }
-    public func echoConfigMap(value: Any) -> Any { value }
-    public func echoEventMap(value: Any) -> Any { value }
+    public func echoNullableIntMap(value: [String: Int64?]) -> [String: Int64?] { value }
+    public func echoNullableDoubleMap(value: [String: Double?]) -> [String: Double?] { value }
+    public func echoNullableBoolMap(value: [String: Bool?]) -> [String: Bool?] { value }
+    public func echoNullableStringMap(value: [String: String?]) -> [String: String?] { value }
+    public func echoConfigMap(value: [String: TcConfig]) -> [String: TcConfig] { value }
+    public func echoEventMap(value: [String: TcEvent]) -> [String: TcEvent] { value }
 
     // ── @HybridRecord with TypedData fields (§29) ────────────────────────────
     public func echoDataRecord(value: TcDataRecord) -> TcDataRecord { value }
@@ -632,13 +632,13 @@ public class NitroTypeCoverageImpl: NSObject, HybridNitroTypeCoverageProtocol {
         callback(value)
         return value * 2
     }
-    public func nativeAsyncCounts(seed: Int64) async throws -> Any { ["a": seed, "b": seed * 2] }
+    public func nativeAsyncCounts(seed: Int64) async throws -> [String: Int64] { ["a": seed, "b": seed * 2] }
     public func nativeAsyncNullableUint64(value: UInt64?) async throws -> UInt64? { value }
 
     // ── §68: @NitroNativeAsync — Map/AnyMap params, struct returns, AnyMap ───
-    public func nativeAsyncEchoIntMap(value: Any) async throws -> Any { value }
+    public func nativeAsyncEchoIntMap(value: [String: Int64]) async throws -> [String: Int64] { value }
     public func nativeAsyncEchoPoint(value: TcPoint) async throws -> TcPoint { value }
-    public func nativeAsyncEchoAnyMap(value: Any) async throws -> Any { value }
+    public func nativeAsyncEchoAnyMap(value: [String: Any]) async throws -> [String: Any] { value }
 
     // §39: buffer (callId, value) on a serial queue; flush as one kArray after a
     // short window so a burst shares one wake.

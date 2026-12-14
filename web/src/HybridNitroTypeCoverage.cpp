@@ -117,7 +117,7 @@ static NitroCppBuffer nitro_encode_indexed_list(const std::vector<T>& items, voi
     for (const auto& e : items) {
         NitroRecordWriter w;
         writeItem(w, e);
-        blobs.push_back(std::move(w._buf));
+        { NitroCppBuffer b = w.toBuffer(); blobs.emplace_back(b.data, b.data + b.size); }
     }
     NitroRecordWriter out;
     out.writeInt32((int32_t)items.size());
@@ -582,9 +582,10 @@ public:
             // fromNative, which reads the record's own prefix first.
             NitroRecordWriter inner;
             v.encodeInto(inner);
-            w.writeInt32((int32_t)inner._buf.size() + 4); // outer blob length
-            w.writeInt32((int32_t)inner._buf.size());     // record's own prefix
-            w.writeBytes(inner._buf.data(), inner._buf.size());
+            const NitroCppBuffer ib = inner.toBuffer();
+            w.writeInt32((int32_t)ib.size + 4); // outer blob length
+            w.writeInt32((int32_t)ib.size);     // record's own prefix
+            w.writeBytes(ib.data, ib.size);
         });
     }
     NitroCppBuffer echoEventMap(NitroCppBuffer value) override {
@@ -598,9 +599,10 @@ public:
             // Mirror of the decode above: [4B blobLen][4B variantLen][tag+fields].
             NitroRecordWriter inner;
             nitro_encode_TcEvent(v, inner);
-            w.writeInt32((int32_t)inner._buf.size() + 4); // outer blob length
-            w.writeInt32((int32_t)inner._buf.size());     // variant's own prefix
-            w.writeBytes(inner._buf.data(), inner._buf.size());
+            const NitroCppBuffer ib = inner.toBuffer();
+            w.writeInt32((int32_t)ib.size + 4); // outer blob length
+            w.writeInt32((int32_t)ib.size);     // variant's own prefix
+            w.writeBytes(ib.data, ib.size);
         });
     }
 
