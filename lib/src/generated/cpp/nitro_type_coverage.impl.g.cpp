@@ -1041,6 +1041,24 @@ public:
         // return "";
     }
 
+    int64_t asyncMainAdd(int64_t a, int64_t b) override {
+        // TODO: implement asyncMainAdd
+        throw std::runtime_error("Not implemented: asyncMainAdd");
+        // return 0;
+    }
+
+    NitroCppBuffer asyncEchoIntMap(NitroCppBuffer value) override {
+        // TODO: implement asyncEchoIntMap
+        throw std::runtime_error("Not implemented: asyncEchoIntMap");
+        // return { nullptr, 0 };
+    }
+
+    int64_t asyncHandleFirstByte(void* buffer) override {
+        // TODO: implement asyncHandleFirstByte
+        throw std::runtime_error("Not implemented: asyncHandleFirstByte");
+        // return 0;
+    }
+
     TcPriority echoPriority(TcPriority value) override {
         // TODO: implement echoPriority
         throw std::runtime_error("Not implemented: echoPriority");

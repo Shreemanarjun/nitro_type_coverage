@@ -4,6 +4,9 @@
 // spec-sha256: bc364f9c96e2eaad09e361147b8732f4a540dc0ca3e32430606ec613c01a5d17
 import Foundation
 import Combine
+#if canImport(TcSecondCpp)
+import TcSecondCpp
+#endif
 
 @inline(__always)
 private func _nitroStringFromCString(_ ptr: UnsafePointer<CChar>?) -> String {
@@ -611,24 +614,41 @@ public func _tc_second_call_bumpTag(_ tag: UnsafeMutableRawPointer?) -> UnsafeMu
 
 // source: tc_second.native.dart:34
 #if os(iOS)
-@_cdecl("_tc_second_call_bumpTagAsync")
-public func _tc_second_call_bumpTagAsync(_ tag: UnsafeMutableRawPointer?) -> UnsafeMutableRawPointer? {
-    guard let impl = TcSecondRegistry.impl else { TcSecondRegistry.raiseNotRegistered(); return nil }
-    let sema = DispatchSemaphore(value: 0)
-    var result: TcSharedTag? = nil
-    var _thrownError: Error? = nil
+@_cdecl("_tc_second_call_bumpTagAsync_async")
+public func _tc_second_call_bumpTagAsync_async(_ tag: UnsafeMutableRawPointer?, _ errPtr: Int64, _ dartPort: Int64) {
+    let _errPtr = UnsafeMutablePointer<NitroError>(bitPattern: UInt(bitPattern: Int(errPtr)))
+    guard let impl = TcSecondRegistry.impl else {
+        if let _errPtr = _errPtr {
+            _errPtr.pointee.hasError = 1
+            _errPtr.pointee.name = UnsafePointer(strdup("NotRegistered"))
+            _errPtr.pointee.message = UnsafePointer(strdup(TcSecondRegistry.notRegisteredReason))
+        }
+        var _null = Dart_CObject()
+        _null.type = Dart_CObject_kNull
+        _ = tc_second_nitro_post(dartPort, &_null)
+        return
+    }
+    let tag_dec = TcSharedTag.fromNative(tag!.assumingMemoryBound(to: UInt8.self))
     Task.detached {
-        do { result = try await impl.bumpTagAsync(tag: TcSharedTag.fromNative(tag!.assumingMemoryBound(to: UInt8.self))) }
-        catch { _thrownError = error }
-        sema.signal()
+        do {
+        let _result: TcSharedTag? = try await impl.bumpTagAsync(tag: tag_dec)
+        let _recPtr = (_result ?? nil)?.toNative()
+        var _obj = Dart_CObject()
+        _obj.type = Dart_CObject_kInt64
+        _obj.value.as_int64 = _recPtr != nil ? Int64(bitPattern: UInt64(UInt(bitPattern: _recPtr!))) : 0
+        _ = tc_second_nitro_post(dartPort, &_obj)
+        } catch {
+            if let _errPtr = _errPtr {
+                let _nsErr = error as NSError
+                _errPtr.pointee.hasError = 1
+                _errPtr.pointee.name = UnsafePointer(strdup(_nsErr.domain))
+                _errPtr.pointee.message = UnsafePointer(strdup(_nsErr.localizedDescription))
+            }
+            var _null = Dart_CObject()
+            _null.type = Dart_CObject_kNull
+            _ = tc_second_nitro_post(dartPort, &_null)
+        }
     }
-    sema.wait()
-    if let _e = _thrownError {
-        NSException(name: NSExceptionName((_e as NSError).domain),
-                    reason: (_e as NSError).localizedDescription,
-                    userInfo: nil).raise()
-    }
-    return result?.toNative().map { UnsafeMutableRawPointer($0) }
 }
 #endif
 

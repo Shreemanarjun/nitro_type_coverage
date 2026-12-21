@@ -469,6 +469,19 @@ public class NitroTypeCoverageImpl: NSObject, HybridNitroTypeCoverageProtocol {
         return trimmed
     }
 
+    // ── §88: @nitroAsync bridge-dispatch shape coverage ───────────────────────
+    @MainActor
+    public func asyncMainAdd(a: Int64, b: Int64) async throws -> Int64 {
+        Thread.isMainThread ? a &+ b : -1
+    }
+
+    public func asyncEchoIntMap(value: [String: Int64]) async throws -> [String: Int64] { value }
+
+    public func asyncHandleFirstByte(buffer: UnsafeMutableRawPointer?) async throws -> Int64 {
+        guard let b = buffer else { return -1 }
+        return Int64(b.load(as: UInt8.self))
+    }
+
     // ── §59: Gap 9 — non-contiguous enum round-trip ───────────────────────────
     public func echoPriority(value: TcPriority) -> TcPriority { value }
 

@@ -449,7 +449,6 @@ object TcSecondJniBridge {
     private val _implementations = java.util.concurrent.ConcurrentHashMap<Long, HybridTcSecondSpec>()
     private val _idCounter = java.util.concurrent.atomic.AtomicLong(0)
     private var _factory: (() -> HybridTcSecondSpec)? = null
-    private val _asyncExecutor = java.util.concurrent.Executors.newCachedThreadPool()
 
     lateinit var applicationContext: Context
         private set
@@ -537,7 +536,7 @@ object TcSecondJniBridge {
         val tagBuf = java.nio.ByteBuffer.wrap(tag).order(java.nio.ByteOrder.LITTLE_ENDIAN)
         tagBuf.getInt() // skip Dart 4-byte outer length prefix
         val tagDecoded = TcSharedTag.decodeFrom(tagBuf)
-        val result = _asyncExecutor.submit(java.util.concurrent.Callable { runBlocking { impl.bumpTagAsync(tagDecoded) } }).get()
+        val result = runBlocking { impl.bumpTagAsync(tagDecoded) }
         return result.encode()
     }
     // source: tc_second.native.dart:42

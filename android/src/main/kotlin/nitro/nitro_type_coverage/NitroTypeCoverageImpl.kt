@@ -508,6 +508,14 @@ class NitroTypeCoverageImpl : HybridNitroTypeCoverageSpec {
         return trimmed
     }
 
+    // ── §88: @nitroAsync bridge-dispatch shape coverage ───────────────────────
+    override suspend fun asyncMainAdd(a: Long, b: Long): Long = if (onMain()) a + b else -1L
+
+    override suspend fun asyncEchoIntMap(value: Map<String, Long>): Map<String, Long> = value
+
+    override suspend fun asyncHandleFirstByte(buffer: Long): Long =
+        if (buffer == 0L) -1L else (_getByte(buffer).toInt() and 0xFF).toLong()
+
     // ── §59: Gap 9 — non-contiguous enum round-trip ───────────────────────────
     override fun echoPriority(value: TcPriority): TcPriority = value
 

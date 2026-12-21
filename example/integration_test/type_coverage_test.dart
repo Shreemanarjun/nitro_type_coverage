@@ -3763,6 +3763,52 @@ void main() {
   });
 
   // ══════════════════════════════════════════════════════════════════════════
+  // §88 — @nitroAsync bridge-dispatch shape coverage
+  //
+  // Covers the shapes that moved from the isolate pool to native bridge
+  // dispatch: @mainThread, Map return, NativeHandle param, void callback param.
+  // ══════════════════════════════════════════════════════════════════════════
+
+  group('§88 — @nitroAsync bridge-dispatch shapes', () {
+    testWidgets('@mainThread asyncMainAdd runs on the main thread', (t) async {
+      expect(await tc.asyncMainAdd(2, 3), 5);
+      final results = await Future.wait([
+        for (var i = 0; i < 10; i++) tc.asyncMainAdd(i, 1),
+      ]);
+      expect(results, [for (var i = 0; i < 10; i++) i + 1]);
+    });
+
+    testWidgets('asyncEchoIntMap: Map<String,int> param + return round-trips', (
+      t,
+    ) async {
+      expect(await tc.asyncEchoIntMap({'a': 1, 'b': -2, 'c': 0}), {
+        'a': 1,
+        'b': -2,
+        'c': 0,
+      });
+      expect(await tc.asyncEchoIntMap({}), isEmpty);
+      final maps = await Future.wait([
+        for (var i = 0; i < 5; i++) tc.asyncEchoIntMap({'k': i}),
+      ]);
+      for (var i = 0; i < maps.length; i++) {
+        expect(maps[i], {'k': i});
+      }
+    });
+
+    testWidgets('asyncHandleFirstByte reads through a NativeHandle param', (
+      t,
+    ) async {
+      final handle = tc.acquireBuffer(8);
+      expect(tc.bufferFill(handle, 4, 0x2A), 4);
+      expect(await tc.asyncHandleFirstByte(handle), 0x2A);
+
+      final asyncHandle = await tc.asyncAcquireBuffer(8);
+      expect(tc.bufferFill(asyncHandle, 4, 7), 4);
+      expect(await tc.asyncHandleFirstByte(asyncHandle), 7);
+    });
+  });
+
+  // ══════════════════════════════════════════════════════════════════════════
   // §38 BATCH STREAM — MUTEX CONCURRENCY REGRESSION
   //
   // The Kotlin batch stream uses a periodic _flushJob coroutine that runs on

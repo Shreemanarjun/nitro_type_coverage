@@ -117,6 +117,8 @@ final class _TcSecondWebImpl extends TcSecond {
   late final NitroWasmModule _m;
   late final WebNitroErrorSlot _err;
   late final int _instanceId;
+  late final JSAny _instanceIdJs = jsI64(_instanceId);
+  late final JSAny _errPtrJs = _err.ptr.toJS;
 
   // Disposal state lives in HybridObject, NOT in a private field here.
   // A local `_disposed` SHADOWED the base state: dispose() set the copy,
@@ -131,7 +133,7 @@ final class _TcSecondWebImpl extends TcSecond {
   @override
   void dispose() {
     if (isDisposed) return;
-    _m.call('tc_second_destroy_instance', [jsI64(_instanceId)]);
+    _m.call('tc_second_destroy_instance', [_instanceIdJs]);
     _err.free();
     _instances.remove(_key);
     NitroRuntime.releaseLib(_libName);
@@ -168,13 +170,14 @@ final class _TcSecondWebImpl extends TcSecond {
   @override
   TcSharedVec addVec(TcSharedVec a, TcSharedVec b) {
     checkDisposed();
-    return NitroRuntime.callSync(() {
+    final t0 = NitroRuntime.syncStart('addVec');
+    try {
       return withWasmArena(_m, (arena) {
         final _res = _m.call('tc_second_add_vec', [
-          jsI64(_instanceId),
+          _instanceIdJs,
           arena.copyIn(_nitroPackStructTcSharedVec(_m, arena, a)).toJS,
           arena.copyIn(_nitroPackStructTcSharedVec(_m, arena, b)).toJS,
-          _err.ptr.toJS,
+          _errPtrJs,
         ]);
         NitroRuntime.throwIfOutParamError(_err);
         final _ptr = dartI64(_res);
@@ -182,32 +185,38 @@ final class _TcSecondWebImpl extends TcSecond {
         _m.call('tc_second_release_TcSharedVec', [_ptr.toJS]);
         return _v;
       });
-    }, methodName: 'addVec');
+    } finally {
+      NitroRuntime.syncEnd(t0, 'addVec');
+    }
   }
 
   @override
   TcSharedKind nextKind(TcSharedKind kind) {
     checkDisposed();
-    return NitroRuntime.callSync(() {
+    final t0 = NitroRuntime.syncStart('nextKind');
+    try {
       final _res = _m.call('tc_second_next_kind', [
-        jsI64(_instanceId),
+        _instanceIdJs,
         jsI64(kind.nativeValue),
-        _err.ptr.toJS,
+        _errPtrJs,
       ]);
       NitroRuntime.throwIfOutParamError(_err);
       return dartI64(_res).toTcSharedKind();
-    }, methodName: 'nextKind');
+    } finally {
+      NitroRuntime.syncEnd(t0, 'nextKind');
+    }
   }
 
   @override
   TcSharedTag bumpTag(TcSharedTag tag) {
     checkDisposed();
-    return NitroRuntime.callSync(() {
+    final t0 = NitroRuntime.syncStart('bumpTag');
+    try {
       return withWasmArena(_m, (arena) {
         final _res = _m.call('tc_second_bump_tag', [
-          jsI64(_instanceId),
+          _instanceIdJs,
           arena.copyIn(_nitroEncodeFramed((w) => tag.writeFields(w))).toJS,
-          _err.ptr.toJS,
+          _errPtrJs,
         ]);
         NitroRuntime.throwIfOutParamError(_err);
         final _ptr = dartI64(_res);
@@ -217,7 +226,9 @@ final class _TcSecondWebImpl extends TcSecond {
           RecordReader.fromFramedBytes(_framed),
         );
       });
-    }, methodName: 'bumpTag');
+    } finally {
+      NitroRuntime.syncEnd(t0, 'bumpTag');
+    }
   }
 
   @override
@@ -227,7 +238,7 @@ final class _TcSecondWebImpl extends TcSecond {
       () {
         return withWasmArena(_m, (arena) {
           final _res = _m.call('tc_second_bump_tag_async', [
-            jsI64(_instanceId),
+            _instanceIdJs,
             arena.copyIn(_nitroEncodeFramed((w) => tag.writeFields(w))).toJS,
           ]);
           _checkLegacyError();
@@ -247,28 +258,34 @@ final class _TcSecondWebImpl extends TcSecond {
   @override
   void emitVecs(int count) {
     checkDisposed();
-    return NitroRuntime.callSync(() {
+    final t0 = NitroRuntime.syncStart('emitVecs');
+    try {
       final _res = _m.call('tc_second_emit_vecs', [
-        jsI64(_instanceId),
+        _instanceIdJs,
         jsI64(count),
-        _err.ptr.toJS,
+        _errPtrJs,
       ]);
       NitroRuntime.throwIfOutParamError(_err);
       return;
-    }, methodName: 'emitVecs');
+    } finally {
+      NitroRuntime.syncEnd(t0, 'emitVecs');
+    }
   }
 
   @override
   int get moduleId {
     checkDisposed();
-    return NitroRuntime.callSync(() {
+    final t0 = NitroRuntime.syncStart('moduleId');
+    try {
       final _res = _m.call('tc_second_get_module_id', [
-        jsI64(_instanceId),
-        _err.ptr.toJS,
+        _instanceIdJs,
+        _errPtrJs,
       ]);
       NitroRuntime.throwIfOutParamError(_err);
       return dartI64(_res);
-    }, methodName: 'moduleId');
+    } finally {
+      NitroRuntime.syncEnd(t0, 'moduleId');
+    }
   }
 
   @override
@@ -276,7 +293,7 @@ final class _TcSecondWebImpl extends TcSecond {
     checkDisposed();
     return NitroRuntime.openStream<TcSharedVec>(
       register: (port) => _m.call('tc_second_register_vecs_stream', [
-        jsI64(_instanceId),
+        _instanceIdJs,
         jsI64(port),
       ]),
       unpack: (message) {

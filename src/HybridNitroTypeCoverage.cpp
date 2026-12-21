@@ -888,6 +888,14 @@ public:
     }
     std::string asyncValidateLabel(const std::string& label) override { return validateLabel(label); }
 
+    // ── §88: @nitroAsync bridge-dispatch shape coverage ──────────────────────
+    int64_t asyncMainAdd(int64_t a, int64_t b) override { return a + b; }
+    NitroCppBuffer asyncEchoIntMap(NitroCppBuffer value) override {
+        auto entries = nitro_decode_map_param<int64_t>(value, [](NitroRecordReader& r) -> int64_t { return r.readInt(); });
+        return nitro_encode_map<int64_t>(entries, 1, [](NitroRecordWriter& w, const int64_t& v) { w.writeInt(v); });
+    }
+    int64_t asyncHandleFirstByte(void* buffer) override { return buffer ? (int64_t)(*static_cast<uint8_t*>(buffer)) : -1; }
+
     // ── Gap 9: non-contiguous enum round-trip ────────────────────────────────
     TcPriority echoPriority(TcPriority value) override { return value; }
 

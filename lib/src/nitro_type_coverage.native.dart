@@ -656,6 +656,21 @@ abstract class NitroTypeCoverage extends HybridObject {
   @NitroResult()
   Future<NitroResultValue<String>> asyncValidateLabel(String label);
 
+  // ── §88: @nitroAsync bridge-dispatch shape coverage ───────────────────────
+  // @mainThread async: Swift (@MainActor) / Kotlin (Dispatchers.Main.immediate)
+  // hop to the main thread; C++ runs the sync export on its worker thread.
+  @mainThread
+  @nitroAsync
+  Future<int> asyncMainAdd(int a, int b);
+
+  // Map param + return through the bridge-dispatched @nitroAsync path.
+  @nitroAsync
+  Future<Map<String, int>> asyncEchoIntMap(Map<String, int> value);
+
+  // NativeHandle param (borrowed pointer) through the dispatched path.
+  @nitroAsync
+  Future<int> asyncHandleFirstByte(NativeHandle<Void> buffer);
+
   // ── §59: Gap 9 — non-contiguous enum round-trip ──────────────────────────
   TcPriority echoPriority(TcPriority value);
 

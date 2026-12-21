@@ -469,6 +469,19 @@ public class NitroTypeCoverageImpl: NSObject, HybridNitroTypeCoverageProtocol {
         return trimmed
     }
 
+    // ── §88: @nitroAsync bridge-dispatch shape coverage ───────────────────────
+    @MainActor
+    public func asyncMainAdd(a: Int64, b: Int64) async throws -> Int64 {
+        Thread.isMainThread ? a &+ b : -1
+    }
+
+    public func asyncEchoIntMap(value: [String: Int64]) async throws -> [String: Int64] { value }
+
+    public func asyncHandleFirstByte(buffer: UnsafeMutableRawPointer?) async throws -> Int64 {
+        guard let b = buffer else { return -1 }
+        return Int64(b.load(as: UInt8.self))
+    }
+
     // ── §59: Gap 9 — non-contiguous enum round-trip ───────────────────────────
     public func echoPriority(value: TcPriority) -> TcPriority { value }
 
@@ -686,4 +699,19 @@ public class NitroTypeCoverageImpl: NSObject, HybridNitroTypeCoverageProtocol {
             }
         }
     }
+}
+
+// §87: the second module (Swift on iOS), on the shared types.
+public class TcSecondModuleImpl: HybridTcSecondProtocol {
+    private let _vecs = PassthroughSubject<TcSharedVec, Never>()
+    public init() {}
+    public func addVec(a: TcSharedVec, b: TcSharedVec) -> TcSharedVec { TcSharedVec(x: a.x + b.x, y: a.y + b.y) }
+    public func nextKind(kind: TcSharedKind) -> TcSharedKind { TcSharedKind(rawValue: (kind.rawValue + 1) % 3)! }
+    public func bumpTag(tag: TcSharedTag) -> TcSharedTag { TcSharedTag(name: tag.name, weight: tag.weight + 1, codes: tag.codes.reversed()) }
+    public func bumpTagAsync(tag: TcSharedTag) async throws -> TcSharedTag { bumpTag(tag: tag) }
+    public func emitVecs(count: Int64) {
+        for i in 0..<count { _vecs.send(TcSharedVec(x: Double(i), y: -Double(i))) }
+    }
+    public var moduleId: Int64 { 2 }
+    public var vecs: AnyPublisher<TcSharedVec, Never> { _vecs.eraseToAnyPublisher() }
 }

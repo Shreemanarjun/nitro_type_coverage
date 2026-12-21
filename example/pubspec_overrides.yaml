@@ -1,0 +1,7 @@
+dependency_overrides:
+  nitro:
+    path: ../../../flutter_package/nitro_ecosystem/packages/nitro
+  nitro_annotations:
+    path: ../../../flutter_package/nitro_ecosystem/packages/nitro_annotations
+  nitro_generator:
+    path: ../../../flutter_package/nitro_ecosystem/packages/nitro_generator
