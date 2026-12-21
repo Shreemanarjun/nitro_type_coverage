@@ -171,7 +171,7 @@ void nitro_type_coverage_release_TcRichStruct(void* ptr) {
     TcRichStruct* st_ptr = (TcRichStruct*)ptr;
     if (st_ptr->label) { free((void*)st_ptr->label); }
     if (st_ptr->bytes) { free(st_ptr->bytes); st_ptr->bytes = nullptr; }
-    if (st_ptr->origin) { free(st_ptr->origin); st_ptr->origin = nullptr; }
+    if (st_ptr->origin) { nitro_type_coverage_release_TcPoint(st_ptr->origin); st_ptr->origin = nullptr; }
     free(ptr);
 }
 void nitro_type_coverage_release_TcSharedVec(void* ptr) {
@@ -583,7 +583,7 @@ static void nitro_report_jni_exception(JNIEnv* env, jthrowable ex, NitroError* _
 }
 
 static TcPoint pack_TcPoint_from_jni(JNIEnv* env, jobject obj) {
-    TcPoint result;
+    TcPoint result{};
     result.x = env->GetDoubleField(obj, g_fid_TcPoint_x);
     result.y = env->GetDoubleField(obj, g_fid_TcPoint_y);
     result.z = env->GetDoubleField(obj, g_fid_TcPoint_z);
@@ -594,7 +594,7 @@ static jobject unpack_TcPoint_to_jni(JNIEnv* env, const TcPoint* st) {
     return result;
 }
 static TcOptScalars pack_TcOptScalars_from_jni(JNIEnv* env, jobject obj) {
-    TcOptScalars result;
+    TcOptScalars result{};
     result.count = (int64_t)0;
     result.countHasValue = 0;
     {
@@ -684,7 +684,7 @@ static jobject unpack_TcOptScalars_to_jni(JNIEnv* env, const TcOptScalars* st) {
     return result;
 }
 static TcRichStruct pack_TcRichStruct_from_jni(JNIEnv* env, jobject obj) {
-    TcRichStruct result;
+    TcRichStruct result{};
     jstring j_label = (jstring)env->GetObjectField(obj, g_fid_TcRichStruct_label);
     const char* str_label = (j_label != nullptr) ? env->GetStringUTFChars(j_label, 0) : "";
     result.label = strdup(str_label);
@@ -726,7 +726,7 @@ static jobject unpack_TcRichStruct_to_jni(JNIEnv* env, const TcRichStruct* st) {
     return result;
 }
 static TcSharedVec pack_TcSharedVec_from_jni(JNIEnv* env, jobject obj) {
-    TcSharedVec result;
+    TcSharedVec result{};
     result.x = env->GetDoubleField(obj, g_fid_TcSharedVec_x);
     result.y = env->GetDoubleField(obj, g_fid_TcSharedVec_y);
     return result;
@@ -5765,13 +5765,13 @@ JNIEXPORT jboolean JNICALL Java_nitro_nitro_1type_1coverage_1module_NitroTypeCov
         env->ExceptionDescribe();
         env->ExceptionClear();
         LOGE("emit_pointStream: packing TcPoint threw; item dropped");
-        free(st_ptr);
+        nitro_type_coverage_release_TcPoint(st_ptr);
         return JNI_FALSE;
     }
     obj.type = Dart_CObject_kInt64;
     obj.value.as_int64 = (intptr_t)st_ptr;
     if (!Dart_PostCObject_DL(dartPort, &obj)) {
-        free(st_ptr);
+        nitro_type_coverage_release_TcPoint(st_ptr);
         return JNI_FALSE;
     }
     return JNI_TRUE;
@@ -6455,13 +6455,13 @@ JNIEXPORT jboolean JNICALL Java_nitro_nitro_1type_1coverage_1module_NitroTypeCov
         env->ExceptionDescribe();
         env->ExceptionClear();
         LOGE("emit_nullablePointStream: packing TcPoint threw; item dropped");
-        free(st_ptr);
+        nitro_type_coverage_release_TcPoint(st_ptr);
         return JNI_FALSE;
     }
     obj.type = Dart_CObject_kInt64;
     obj.value.as_int64 = (intptr_t)st_ptr;
     if (!Dart_PostCObject_DL(dartPort, &obj)) {
-        free(st_ptr);
+        nitro_type_coverage_release_TcPoint(st_ptr);
         return JNI_FALSE;
     }
     return JNI_TRUE;
@@ -6497,13 +6497,13 @@ JNIEXPORT jboolean JNICALL Java_nitro_nitro_1type_1coverage_1module_NitroTypeCov
         env->ExceptionDescribe();
         env->ExceptionClear();
         LOGE("emit_richStructStream: packing TcRichStruct threw; item dropped");
-        free(st_ptr);
+        nitro_type_coverage_release_TcRichStruct(st_ptr);
         return JNI_FALSE;
     }
     obj.type = Dart_CObject_kInt64;
     obj.value.as_int64 = (intptr_t)st_ptr;
     if (!Dart_PostCObject_DL(dartPort, &obj)) {
-        free(st_ptr);
+        nitro_type_coverage_release_TcRichStruct(st_ptr);
         return JNI_FALSE;
     }
     return JNI_TRUE;

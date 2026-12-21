@@ -225,7 +225,7 @@ static void nitro_report_jni_exception(JNIEnv* env, jthrowable ex, NitroError* _
 }
 
 static TcSharedVec pack_TcSharedVec_from_jni(JNIEnv* env, jobject obj) {
-    TcSharedVec result;
+    TcSharedVec result{};
     result.x = env->GetDoubleField(obj, g_fid_TcSharedVec_x);
     result.y = env->GetDoubleField(obj, g_fid_TcSharedVec_y);
     return result;
@@ -451,13 +451,13 @@ JNIEXPORT jboolean JNICALL Java_nitro_tc_1second_1module_TcSecondJniBridge_emit_
         env->ExceptionDescribe();
         env->ExceptionClear();
         LOGE("emit_vecs: packing TcSharedVec threw; item dropped");
-        free(st_ptr);
+        tc_second_release_TcSharedVec(st_ptr);
         return JNI_FALSE;
     }
     obj.type = Dart_CObject_kInt64;
     obj.value.as_int64 = (intptr_t)st_ptr;
     if (!Dart_PostCObject_DL(dartPort, &obj)) {
-        free(st_ptr);
+        tc_second_release_TcSharedVec(st_ptr);
         return JNI_FALSE;
     }
     return JNI_TRUE;

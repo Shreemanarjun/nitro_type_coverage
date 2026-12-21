@@ -39,6 +39,9 @@ struct _TcSharedVecC {
     return p
   }
 
+  static func freeOwnedFields(_ ptr: UnsafeMutablePointer<_TcSharedVecC>) {
+  }
+
   func toSwift() -> TcSharedVec {
     return TcSharedVec(
       x: x,

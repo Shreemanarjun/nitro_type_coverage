@@ -205,6 +205,7 @@ public func _tc_second_register_vecs_stream(
             let ptr = UnsafeMutablePointer<_TcSharedVecC>.allocate(capacity: 1)
             ptr.initialize(to: _TcSharedVecC.fromSwift(item))
             if !emitCb(dartPort, UnsafeMutableRawPointer(ptr)) {
+                _TcSharedVecC.freeOwnedFields(ptr)
                 ptr.deinitialize(count: 1)
                 ptr.deallocate()
                 TcSecondRegistry._vecsCancellables.removeValue(forKey: dartPort)?.cancel()

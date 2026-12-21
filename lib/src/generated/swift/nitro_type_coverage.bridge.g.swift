@@ -91,6 +91,9 @@ struct _TcPointC {
     return p
   }
 
+  static func freeOwnedFields(_ ptr: UnsafeMutablePointer<_TcPointC>) {
+  }
+
   func toSwift() -> TcPoint {
     return TcPoint(
       x: x,
@@ -133,6 +136,9 @@ struct _TcOptScalarsC {
     let p = UnsafeMutablePointer<_TcOptScalarsC>.allocate(capacity: 1)
     p.initialize(to: fromSwift(s))
     return p
+  }
+
+  static func freeOwnedFields(_ ptr: UnsafeMutablePointer<_TcOptScalarsC>) {
   }
 
   func toSwift() -> TcOptScalars {
@@ -187,6 +193,17 @@ struct _TcRichStructC {
     let p = UnsafeMutablePointer<_TcRichStructC>.allocate(capacity: 1)
     p.initialize(to: fromSwift(s))
     return p
+  }
+
+  static func freeOwnedFields(_ ptr: UnsafeMutablePointer<_TcRichStructC>) {
+    if let v = ptr.pointee.label { free(v); ptr.pointee.label = nil }
+    if let v = ptr.pointee.bytes { v.deallocate(); ptr.pointee.bytes = nil }
+    if let v = ptr.pointee.origin {
+      _TcPointC.freeOwnedFields(v)
+      v.deinitialize(count: 1)
+      v.deallocate()
+      ptr.pointee.origin = nil
+    }
   }
 
   func toSwift() -> TcRichStruct {
@@ -6268,6 +6285,7 @@ public func _nitro_type_coverage_register_pointStream_stream(
             let ptr = UnsafeMutablePointer<_TcPointC>.allocate(capacity: 1)
             ptr.initialize(to: _TcPointC.fromSwift(item))
             if !emitCb(dartPort, UnsafeMutableRawPointer(ptr)) {
+                _TcPointC.freeOwnedFields(ptr)
                 ptr.deinitialize(count: 1)
                 ptr.deallocate()
                 NitroTypeCoverageRegistry._pointStreamCancellables.removeValue(forKey: dartPort)?.cancel()
@@ -6724,6 +6742,7 @@ public func _nitro_type_coverage_register_nullablePointStream_stream(
             let ptr = UnsafeMutablePointer<_TcPointC>.allocate(capacity: 1)
             ptr.initialize(to: _TcPointC.fromSwift(item))
             if !emitCb(dartPort, UnsafeMutableRawPointer(ptr)) {
+                _TcPointC.freeOwnedFields(ptr)
                 ptr.deinitialize(count: 1)
                 ptr.deallocate()
                 NitroTypeCoverageRegistry._nullablePointStreamCancellables.removeValue(forKey: dartPort)?.cancel()
@@ -6750,6 +6769,7 @@ public func _nitro_type_coverage_register_richStructStream_stream(
             let ptr = UnsafeMutablePointer<_TcRichStructC>.allocate(capacity: 1)
             ptr.initialize(to: _TcRichStructC.fromSwift(item))
             if !emitCb(dartPort, UnsafeMutableRawPointer(ptr)) {
+                _TcRichStructC.freeOwnedFields(ptr)
                 ptr.deinitialize(count: 1)
                 ptr.deallocate()
                 NitroTypeCoverageRegistry._richStructStreamCancellables.removeValue(forKey: dartPort)?.cancel()
