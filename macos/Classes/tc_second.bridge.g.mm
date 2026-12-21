@@ -583,11 +583,11 @@ void HybridTcSecond::emit_vecs(TcSharedVec item) {
     for (int64_t _port : _ports) {
         TcSharedVec* st_ptr = (TcSharedVec*)malloc(sizeof(TcSharedVec));
         if (!st_ptr) { break; }
-        *st_ptr = item;
+        *st_ptr = _nitro_clone_TcSharedVec(item);
         obj.type = Dart_CObject_kInt64;
         obj.value.as_int64 = (intptr_t)st_ptr;
         if (!Dart_PostCObject_DL(_port, &obj)) {
-            free(st_ptr);
+            tc_second_release_TcSharedVec(st_ptr);
             g_ports_vecs.remove(_port);
         }
     }
@@ -904,29 +904,10 @@ void* tc_second_bump_tag(int64_t instanceId, void* tag, NitroError* _nitro_err) 
 #endif
 }
 
-extern void* _tc_second_call_bumpTagAsync(void* tag);
-void* tc_second_bump_tag_async(int64_t instanceId, void* tag) {
-    NitroError* _nitro_err = nullptr; // async: errors use TLS not out-param
-#ifdef __OBJC__
-    @try {
-        return _tc_second_call_bumpTagAsync(tag);
-    } @catch (NSException* e) {
-        if (_nitro_err) {
-            // sync: write exception to out-param error slot.
-            _nitro_err->hasError = 1;
-            _nitro_err->name    = strdup([e.name UTF8String]);
-            _nitro_err->message = strdup([e.reason UTF8String]);
-            _nitro_err->code = nullptr;
-            _nitro_err->stackTrace = nullptr;
-        } else {
-            // async: _nitro_err is null — route exception to TLS slot.
-            nitro_report_error([e.name UTF8String], [e.reason UTF8String], nullptr, nullptr);
-        }
-        return nullptr;
-    }
-#else
-    return _tc_second_call_bumpTagAsync(tag);
-#endif
+extern void _tc_second_call_bumpTagAsync_async(void* tag, int64_t err_ptr, int64_t dart_port);
+void tc_second_bump_tag_async_dispatch(int64_t instanceId, void* tag, NitroError* _nitro_err, int64_t dart_port) {
+    if (_nitro_err) { _nitro_err->hasError = 0; }
+    _tc_second_call_bumpTagAsync_async(tag, (int64_t)(uintptr_t)_nitro_err, dart_port);
 }
 
 extern void _tc_second_call_emitVecs(int64_t count);
@@ -988,21 +969,6 @@ NITRO_EXPORT void tc_second_nitro_free(void* ptr) { if (ptr) { free(ptr); } }
 NITRO_EXPORT void* tc_second_nitro_alloc(size_t size) { return malloc(size); }
 
 } // extern "C"
-#ifndef __EMSCRIPTEN__
-void tc_second_release_TcSharedVec(void* ptr);
-NITRO_EXPORT void tc_second_bump_tag_async_dispatch(int64_t instanceId, void* tag, NitroError* _nitro_err, int64_t dart_port) {
-    if (_nitro_err) { _nitro_err->hasError = 0; }
-    std::vector<uint8_t> _c_tag = _nitro_copy_framed(tag);
-    g_nitro_pool_tc_second.enqueue([=]() mutable {
-        tc_second_clear_error();
-        void* _r = tc_second_bump_tag_async(instanceId, _c_tag.empty() ? nullptr : (void*)_c_tag.data());
-        NitroError* _e = tc_second_get_error();
-        if (_e->hasError) { _nitro_move_err(_nitro_err, _e); _nitro_post_null(dart_port); return; }
-        _nitro_post_ptr(dart_port, (const void*)_r);
-    });
-}
-
-#endif
 #endif  // TARGET_OS_OSX
 #elif defined(_WIN32) || defined(__linux__) || defined(__EMSCRIPTEN__)  // Windows/Linux/Web: NativeImpl.cpp/wasm — direct C++ dispatch
 #include "tc_second.native.g.h"
@@ -1056,11 +1022,11 @@ void HybridTcSecond::emit_vecs(TcSharedVec item) {
     for (int64_t _port : _ports) {
         TcSharedVec* st_ptr = (TcSharedVec*)malloc(sizeof(TcSharedVec));
         if (!st_ptr) { break; }
-        *st_ptr = item;
+        *st_ptr = _nitro_clone_TcSharedVec(item);
         obj.type = Dart_CObject_kInt64;
         obj.value.as_int64 = (intptr_t)st_ptr;
         if (!Dart_PostCObject_DL(_port, &obj)) {
-            free(st_ptr);
+            tc_second_release_TcSharedVec(st_ptr);
             g_ports_vecs.remove(_port);
         }
     }

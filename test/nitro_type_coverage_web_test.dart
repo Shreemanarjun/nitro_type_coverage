@@ -509,6 +509,87 @@ void main() {
     });
   });
 
+  group('§89 Stream containers, AnyNativeObject and structs', () {
+    Future<List<T>> collect<T>(Stream<T> stream, int n, void Function() configure) async {
+      final future = stream.take(n).toList();
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      configure();
+      return future.timeout(const Duration(seconds: 20));
+    }
+
+    test('intMapStream: Map<String, int> items decode in order', () async {
+      final items = await collect(api.intMapStream(), 3, () => api.configureIntMapStream(5, 3));
+      expect(items, [
+        {'from': 5, 'double': 10},
+        {'from': 6, 'double': 12},
+        {'from': 7, 'double': 14},
+      ]);
+    });
+
+    test('nullableIntMapStream: null and non-null maps alternate', () async {
+      final items = await collect(api.nullableIntMapStream(), 4, () => api.configureNullableIntMapStream(10, 4));
+      expect(items, [null, {'from': 11}, null, {'from': 13}]);
+    });
+
+    test('anyMapStream: NitroAnyMap typed values survive', () async {
+      final items = await collect(api.anyMapStream(), 3, () => api.configureAnyMapStream(3));
+      expect(items.map((m) => m.getInt('count')).toList(), [0, 1, 2]);
+      expect(items.map((m) => m.getString('label')).toList(), ['item0', 'item1', 'item2']);
+      expect(items.map((m) => m.getBool('ok')).toList(), [true, false, true]);
+    });
+
+    test('nullableAnyMapStream: null and non-null NitroAnyMap alternate', () async {
+      final items = await collect(api.nullableAnyMapStream(), 4, () => api.configureNullableAnyMapStream(4));
+      expect(items[0], isNull);
+      expect(items[1]?.getInt('count'), 1);
+      expect(items[2], isNull);
+      expect(items[3]?.getInt('count'), 3);
+    });
+
+    test('anyNativeObjectStream and nullable variant decode ids', () async {
+      final items = await collect(api.anyNativeObjectStream(), 3, () => api.configureAnyNativeObjectStream(7, 3));
+      expect(items.map((o) => o.instanceId).toList(), [7, 8, 9]);
+      final nullable = await collect(api.nullableAnyNativeObjectStream(), 4, () => api.configureNullableAnyNativeObjectStream(20, 4));
+      expect(nullable.map((o) => o?.instanceId).toList(), [null, 21, null, 23]);
+    });
+
+    test('nullablePointStream and richStructStream preserve fields', () async {
+      final points = await collect(api.nullablePointStream(), 4, () => api.configureNullablePointStream(4, 4));
+      expect(points[0], isNull);
+      expect(points[1]?.x, 5.0);
+      expect(points[1]?.y, 2.5);
+      expect(points[2], isNull);
+      expect(points[3]?.x, 7.0);
+
+      final rich = await collect(api.richStructStream(), 3, () => api.configureRichStructStream(3, 3));
+      for (var i = 0; i < rich.length; i++) {
+        final v = 3 + i;
+        expect(rich[i].label, 'rich-$v');
+        expect(rich[i].bytes, [v & 0xff, (v + 1) & 0xff]);
+        expect(rich[i].origin.x, v.toDouble());
+        expect(rich[i].origin.y, v * 0.5);
+        expect(rich[i].status, TcStatus.ok);
+        expect(rich[i].ok, v.isEven);
+        expect(rich[i].count, v);
+      }
+    });
+
+    test('richStructStream: two subscribers each receive owned copies', () async {
+      final a = api.richStructStream().take(2).toList();
+      final b = api.richStructStream().take(2).toList();
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      api.configureRichStructStream(1, 2);
+      final results = await Future.wait([
+        a.timeout(const Duration(seconds: 20)),
+        b.timeout(const Duration(seconds: 20)),
+      ]);
+      for (final list in results) {
+        expect(list.map((r) => r.label).toList(), ['rich-1', 'rich-2']);
+        expect(list.map((r) => r.count).toList(), [1, 2]);
+      }
+    });
+  });
+
   group('errors', () {
     test('a C++ exception surfaces as a HybridException', () {
       expect(

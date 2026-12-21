@@ -757,6 +757,39 @@ abstract class NitroTypeCoverage extends HybridObject {
   @NitroStream(backpressure: Backpressure.dropLatest)
   Stream<bool?> nullableBoolStream();
   void configureNullableBoolStream(int count);
+
+  // ── §89: Map / NitroAnyMap / AnyNativeObject / nullable+rich struct streams ─
+  @NitroStream(backpressure: Backpressure.dropLatest)
+  Stream<Map<String, int>> intMapStream();
+  void configureIntMapStream(int from, int count);
+
+  @NitroStream(backpressure: Backpressure.dropLatest)
+  Stream<Map<String, int>?> nullableIntMapStream();
+  void configureNullableIntMapStream(int from, int count);
+
+  @NitroStream(backpressure: Backpressure.dropLatest)
+  Stream<NitroAnyMap> anyMapStream();
+  void configureAnyMapStream(int count);
+
+  @NitroStream(backpressure: Backpressure.dropLatest)
+  Stream<NitroAnyMap?> nullableAnyMapStream();
+  void configureNullableAnyMapStream(int count);
+
+  @NitroStream(backpressure: Backpressure.dropLatest)
+  Stream<AnyNativeObject> anyNativeObjectStream();
+  void configureAnyNativeObjectStream(int from, int count);
+
+  @NitroStream(backpressure: Backpressure.dropLatest)
+  Stream<AnyNativeObject?> nullableAnyNativeObjectStream();
+  void configureNullableAnyNativeObjectStream(int from, int count);
+
+  @NitroStream(backpressure: Backpressure.dropLatest)
+  Stream<TcPoint?> nullablePointStream();
+  void configureNullablePointStream(int from, int count);
+
+  @NitroStream(backpressure: Backpressure.dropLatest)
+  Stream<TcRichStruct> richStructStream();
+  void configureRichStructStream(int from, int count);
 }
 
 // ── Types ─────────────────────────────────────────────────────────────────────

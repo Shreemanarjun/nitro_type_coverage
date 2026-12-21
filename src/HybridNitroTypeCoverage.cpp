@@ -1168,6 +1168,102 @@ public:
         });
     }
 
+    // ── §89: Map / NitroAnyMap / AnyNativeObject / nullable+rich struct streams
+    void configureIntMapStream(int64_t from, int64_t count) override {
+        nitro_run_detached([this, from, count]() {
+            for (int64_t i = 0; i < count; i++) {
+                int64_t v = from + i;
+                std::vector<std::pair<std::string, int64_t>> entries = {{"from", v}, {"double", v * 2}};
+                emit_intMapStream(nitro_encode_map<int64_t>(entries, 1, [](NitroRecordWriter& w, const int64_t& e) { w.writeInt(e); }));
+            }
+        });
+    }
+    void configureNullableIntMapStream(int64_t from, int64_t count) override {
+        nitro_run_detached([this, from, count]() {
+            for (int64_t i = 0; i < count; i++) {
+                if (i % 2 == 0) {
+                    emit_nullableIntMapStream(NitroCppBuffer{nullptr, 0});
+                } else {
+                    std::vector<std::pair<std::string, int64_t>> entries = {{"from", from + i}};
+                    emit_nullableIntMapStream(nitro_encode_map<int64_t>(entries, 1, [](NitroRecordWriter& w, const int64_t& e) { w.writeInt(e); }));
+                }
+            }
+        });
+    }
+    void configureAnyMapStream(int64_t count) override {
+        nitro_run_detached([this, count]() {
+            for (int64_t i = 0; i < count; i++) {
+                NitroRecordWriter w;
+                w.writeInt32(3);
+                w.writeString("count"); w.writeInt8(2); w.writeInt(i);
+                w.writeString("label"); w.writeInt8(4); w.writeString("item" + std::to_string(i));
+                w.writeString("ok"); w.writeInt8(1); w.writeInt8((i % 2 == 0) ? 1 : 0);
+                emit_anyMapStream(w.toNativeBuffer());
+            }
+        });
+    }
+    void configureNullableAnyMapStream(int64_t count) override {
+        nitro_run_detached([this, count]() {
+            for (int64_t i = 0; i < count; i++) {
+                if (i % 2 == 0) {
+                    emit_nullableAnyMapStream(NitroCppBuffer{nullptr, 0});
+                } else {
+                    NitroRecordWriter w;
+                    w.writeInt32(1);
+                    w.writeString("count");
+                    w.writeInt8(2);
+                    w.writeInt(i);
+                    emit_nullableAnyMapStream(w.toNativeBuffer());
+                }
+            }
+        });
+    }
+    void configureAnyNativeObjectStream(int64_t from, int64_t count) override {
+        nitro_run_detached([this, from, count]() {
+            for (int64_t i = 0; i < count; i++) emit_anyNativeObjectStream(from + i);
+        });
+    }
+    void configureNullableAnyNativeObjectStream(int64_t from, int64_t count) override {
+        nitro_run_detached([this, from, count]() {
+            for (int64_t i = 0; i < count; i++) {
+                if (i % 2 == 0) emit_nullableAnyNativeObjectStream(std::nullopt);
+                else emit_nullableAnyNativeObjectStream(std::make_optional(from + i));
+            }
+        });
+    }
+    void configureNullablePointStream(int64_t from, int64_t count) override {
+        nitro_run_detached([this, from, count]() {
+            for (int64_t i = 0; i < count; i++) {
+                int64_t v = from + i;
+                if (i % 2 == 0) {
+                    emit_nullablePointStream(std::nullopt);
+                } else {
+                    TcPoint p{}; p.x = (double)v; p.y = (double)v * 0.5; p.z = 0.0;
+                    emit_nullablePointStream(std::make_optional(p));
+                }
+            }
+        });
+    }
+    void configureRichStructStream(int64_t from, int64_t count) override {
+        nitro_run_detached([this, from, count]() {
+            for (int64_t i = 0; i < count; i++) {
+                int64_t v = from + i;
+                std::string label = "rich-" + std::to_string(v);
+                std::vector<uint8_t> bytes = { (uint8_t)(v & 0xff), (uint8_t)((v + 1) & 0xff) };
+                TcPoint origin{}; origin.x = (double)v; origin.y = (double)v * 0.5; origin.z = 0.0;
+                TcRichStruct item{};
+                item.label = label.c_str();
+                item.bytes = bytes.data();
+                item.bytesLength = (int64_t)bytes.size();
+                item.origin = &origin;
+                item.status = (int32_t)TCSTATUS_OK;
+                item.ok = (v % 2 == 0) ? 1 : 0;
+                item.count = v;
+                emit_richStructStream(item);
+            }
+        });
+    }
+
     // ── Properties ────────────────────────────────────────────────────────────
     int64_t get_precision() const override { return _precision; }
     void set_precision(int64_t value) override { _precision = value; }

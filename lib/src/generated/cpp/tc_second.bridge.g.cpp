@@ -583,11 +583,11 @@ void HybridTcSecond::emit_vecs(TcSharedVec item) {
     for (int64_t _port : _ports) {
         TcSharedVec* st_ptr = (TcSharedVec*)malloc(sizeof(TcSharedVec));
         if (!st_ptr) { break; }
-        *st_ptr = item;
+        *st_ptr = _nitro_clone_TcSharedVec(item);
         obj.type = Dart_CObject_kInt64;
         obj.value.as_int64 = (intptr_t)st_ptr;
         if (!Dart_PostCObject_DL(_port, &obj)) {
-            free(st_ptr);
+            tc_second_release_TcSharedVec(st_ptr);
             g_ports_vecs.remove(_port);
         }
     }
@@ -1022,11 +1022,11 @@ void HybridTcSecond::emit_vecs(TcSharedVec item) {
     for (int64_t _port : _ports) {
         TcSharedVec* st_ptr = (TcSharedVec*)malloc(sizeof(TcSharedVec));
         if (!st_ptr) { break; }
-        *st_ptr = item;
+        *st_ptr = _nitro_clone_TcSharedVec(item);
         obj.type = Dart_CObject_kInt64;
         obj.value.as_int64 = (intptr_t)st_ptr;
         if (!Dart_PostCObject_DL(_port, &obj)) {
-            free(st_ptr);
+            tc_second_release_TcSharedVec(st_ptr);
             g_ports_vecs.remove(_port);
         }
     }

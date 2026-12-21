@@ -555,7 +555,7 @@ object TcSecondJniBridge {
     @JvmStatic fun tc_second_register_vecs_stream_call(instanceId: Long, dartPort: Long) {
         val impl = _implementations[instanceId] ?: return
         _streamJobs[Pair("vecs", dartPort)] = CoroutineScope(Dispatchers.Default).launch(start = CoroutineStart.UNDISPATCHED) {
-            impl.vecs.collect { item -> 
+            impl.vecs.collect { item ->
                 if (!emit_vecs(dartPort, item)) {
                     _streamJobs.remove(Pair("vecs", dartPort))?.cancel()
                     return@collect

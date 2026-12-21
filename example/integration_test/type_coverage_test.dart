@@ -7959,4 +7959,103 @@ void main() {
       expect(await readBgResult(), line, reason: 'written by the background isolate, read by this one');
     }, timeout: const Timeout(Duration(minutes: 2)));
   });
+
+  // ══════════════════════════════════════════════════════════════════════════
+  // §89 STREAM<T>: MAP / NITROANYMAP / ANYNATIVEOBJECT / NULLABLE+RICH STRUCT
+  // ══════════════════════════════════════════════════════════════════════════
+  group('§89 Stream containers, AnyNativeObject and structs', () {
+    Future<List<T>> collect<T>(Stream<T> stream, int n, void Function() configure) async {
+      final future = stream.take(n).toList();
+      await Future.delayed(const Duration(milliseconds: 80));
+      configure();
+      return future.timeout(const Duration(seconds: 20));
+    }
+
+    testWidgets('intMapStream: Map<String, int> items decode in order', (_) async {
+      final items = await collect(tc.intMapStream(), 3, () => tc.configureIntMapStream(5, 3));
+      expect(items, [
+        {'from': 5, 'double': 10},
+        {'from': 6, 'double': 12},
+        {'from': 7, 'double': 14},
+      ]);
+    }, timeout: const Timeout(Duration(seconds: 30)));
+
+    testWidgets('intMapStream: large 64-bit values and negative keys survive', (_) async {
+      final items = await collect(tc.intMapStream(), 2, () => tc.configureIntMapStream(-9007199254740991, 2));
+      expect(items[0], {'from': -9007199254740991, 'double': -18014398509481982});
+      expect(items[1], {'from': -9007199254740990, 'double': -18014398509481980});
+    }, timeout: const Timeout(Duration(seconds: 30)));
+
+    testWidgets('nullableIntMapStream: null and non-null map items alternate', (_) async {
+      final items = await collect(tc.nullableIntMapStream(), 4, () => tc.configureNullableIntMapStream(10, 4));
+      expect(items, [null, {'from': 11}, null, {'from': 13}]);
+    }, timeout: const Timeout(Duration(seconds: 30)));
+
+    testWidgets('anyMapStream: NitroAnyMap items decode with typed values', (_) async {
+      final items = await collect(tc.anyMapStream(), 3, () => tc.configureAnyMapStream(3));
+      expect(items.map((m) => m.getInt('count')).toList(), [0, 1, 2]);
+      expect(items.map((m) => m.getString('label')).toList(), ['item0', 'item1', 'item2']);
+      expect(items.map((m) => m.getBool('ok')).toList(), [true, false, true]);
+    }, timeout: const Timeout(Duration(seconds: 30)));
+
+    testWidgets('nullableAnyMapStream: null and non-null NitroAnyMap items alternate', (_) async {
+      final items = await collect(tc.nullableAnyMapStream(), 4, () => tc.configureNullableAnyMapStream(4));
+      expect(items, isNotNull);
+      expect(items[0], isNull);
+      expect(items[1]!.getInt('count'), 1);
+      expect(items[2], isNull);
+      expect(items[3]!.getInt('count'), 3);
+    }, timeout: const Timeout(Duration(seconds: 30)));
+
+    testWidgets('anyNativeObjectStream: AnyNativeObject ids decode in order', (_) async {
+      final items = await collect(tc.anyNativeObjectStream(), 3, () => tc.configureAnyNativeObjectStream(7, 3));
+      expect(items.map((o) => o.instanceId).toList(), [7, 8, 9]);
+    }, timeout: const Timeout(Duration(seconds: 30)));
+
+    testWidgets('nullableAnyNativeObjectStream: null and ids alternate', (_) async {
+      final items = await collect(tc.nullableAnyNativeObjectStream(), 4, () => tc.configureNullableAnyNativeObjectStream(20, 4));
+      expect(items.map((o) => o?.instanceId).toList(), [null, 21, null, 23]);
+    }, timeout: const Timeout(Duration(seconds: 30)));
+
+    testWidgets('nullablePointStream: null and TcPoint items alternate', (_) async {
+      final items = await collect(tc.nullablePointStream(), 4, () => tc.configureNullablePointStream(4, 4));
+      expect(items[0], isNull);
+      expect(items[1], isA<TcPoint>());
+      expect(items[1]!.x, 5.0);
+      expect(items[1]!.y, 2.5);
+      expect(items[1]!.z, 0.0);
+      expect(items[2], isNull);
+      expect(items[3]!.x, 7.0);
+    }, timeout: const Timeout(Duration(seconds: 30)));
+
+    testWidgets('richStructStream: compound struct fields survive per item', (_) async {
+      final items = await collect(tc.richStructStream(), 3, () => tc.configureRichStructStream(3, 3));
+      for (var i = 0; i < items.length; i++) {
+        final v = 3 + i;
+        expect(items[i].label, 'rich-$v');
+        expect(items[i].bytes, [v & 0xff, (v + 1) & 0xff]);
+        expect(items[i].origin.x, v.toDouble());
+        expect(items[i].origin.y, v * 0.5);
+        expect(items[i].origin.z, 0.0);
+        expect(items[i].status, TcStatus.ok);
+        expect(items[i].ok, v.isEven);
+        expect(items[i].count, v);
+      }
+    }, timeout: const Timeout(Duration(seconds: 30)));
+
+    testWidgets('richStructStream: two subscribers each receive owned copies', (_) async {
+      final a = tc.richStructStream().take(2).toList();
+      final b = tc.richStructStream().take(2).toList();
+      await Future.delayed(const Duration(milliseconds: 80));
+      tc.configureRichStructStream(1, 2);
+      final results = await Future.wait([
+        a.timeout(const Duration(seconds: 20)),
+        b.timeout(const Duration(seconds: 20)),
+      ]);
+      for (final list in results) {
+        expect(list.map((r) => r.label).toList(), ['rich-1', 'rich-2']);
+        expect(list.map((r) => r.count).toList(), [1, 2]);
+      }
+    }, timeout: const Timeout(Duration(seconds: 30)));
+  });
 }
