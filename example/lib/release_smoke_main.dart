@@ -10,8 +10,9 @@
 // Run:
 //   flutter run --release -d <device> -t lib/release_smoke_main.dart
 //
-// On iOS release print() is not host-visible, so the result is also written to
-// `$HOME/Documents/tc_release_smoke.txt` inside the app container.
+// In release mode print() is often not host-visible, so the result is also
+// written to `tc_release_smoke.txt` in `Directory.systemTemp` (the app
+// container's tmp dir on iOS) for retrieval via devicectl.
 import 'dart:async';
 import 'dart:io';
 
@@ -69,9 +70,19 @@ Future<void> _runSmoke(NitroTypeCoverage tc) async {
     3,
     () => tc.configureAnyMapStream(3),
   );
-  _expect(anyMaps.map((m) => m.getInt('count')).toList().join(',') == '0,1,2', 'anyMapStream count');
-  _expect(anyMaps.map((m) => m.getString('label')).toList().join(',') == 'item0,item1,item2', 'anyMapStream label');
-  _expect(anyMaps.map((m) => m.getBool('ok')).toList().join(',') == 'true,false,true', 'anyMapStream ok');
+  _expect(
+    anyMaps.map((m) => m.getInt('count')).toList().join(',') == '0,1,2',
+    'anyMapStream count',
+  );
+  _expect(
+    anyMaps.map((m) => m.getString('label')).toList().join(',') ==
+        'item0,item1,item2',
+    'anyMapStream label',
+  );
+  _expect(
+    anyMaps.map((m) => m.getBool('ok')).toList().join(',') == 'true,false,true',
+    'anyMapStream ok',
+  );
   // ignore: avoid_print
   print('TC_RELEASE|anyMapStream:ok');
 
@@ -81,9 +92,15 @@ Future<void> _runSmoke(NitroTypeCoverage tc) async {
     () => tc.configureNullableAnyMapStream(4),
   );
   _expect(nullableAnyMaps[0] == null, 'nullableAnyMapStream null');
-  _expect(nullableAnyMaps[1]?.getInt('count') == 1, 'nullableAnyMapStream non-null');
+  _expect(
+    nullableAnyMaps[1]?.getInt('count') == 1,
+    'nullableAnyMapStream non-null',
+  );
   _expect(nullableAnyMaps[2] == null, 'nullableAnyMapStream null 2');
-  _expect(nullableAnyMaps[3]?.getInt('count') == 3, 'nullableAnyMapStream non-null 2');
+  _expect(
+    nullableAnyMaps[3]?.getInt('count') == 3,
+    'nullableAnyMapStream non-null 2',
+  );
   // ignore: avoid_print
   print('TC_RELEASE|nullableAnyMapStream:ok');
 
@@ -92,7 +109,10 @@ Future<void> _runSmoke(NitroTypeCoverage tc) async {
     3,
     () => tc.configureAnyNativeObjectStream(7, 3),
   );
-  _expect(objects.map((o) => o.instanceId).toList().join(',') == '7,8,9', 'anyNativeObjectStream ids');
+  _expect(
+    objects.map((o) => o.instanceId).toList().join(',') == '7,8,9',
+    'anyNativeObjectStream ids',
+  );
   // ignore: avoid_print
   print('TC_RELEASE|anyNativeObjectStream:ok');
 
@@ -102,9 +122,15 @@ Future<void> _runSmoke(NitroTypeCoverage tc) async {
     () => tc.configureNullableAnyNativeObjectStream(20, 4),
   );
   _expect(nullableObjects[0] == null, 'nullableAnyNativeObjectStream null');
-  _expect(nullableObjects[1]?.instanceId == 21, 'nullableAnyNativeObjectStream id 1');
+  _expect(
+    nullableObjects[1]?.instanceId == 21,
+    'nullableAnyNativeObjectStream id 1',
+  );
   _expect(nullableObjects[2] == null, 'nullableAnyNativeObjectStream null 2');
-  _expect(nullableObjects[3]?.instanceId == 23, 'nullableAnyNativeObjectStream id 2');
+  _expect(
+    nullableObjects[3]?.instanceId == 23,
+    'nullableAnyNativeObjectStream id 2',
+  );
   // ignore: avoid_print
   print('TC_RELEASE|nullableAnyNativeObjectStream:ok');
 
@@ -114,7 +140,10 @@ Future<void> _runSmoke(NitroTypeCoverage tc) async {
     () => tc.configureNullablePointStream(4, 4),
   );
   _expect(points[0] == null, 'nullablePointStream null');
-  _expect(points[1]?.x == 5.0 && points[1]?.y == 2.5, 'nullablePointStream point 1');
+  _expect(
+    points[1]?.x == 5.0 && points[1]?.y == 2.5,
+    'nullablePointStream point 1',
+  );
   _expect(points[2] == null, 'nullablePointStream null 2');
   _expect(points[3]?.x == 7.0, 'nullablePointStream point 2');
   // ignore: avoid_print
@@ -128,8 +157,14 @@ Future<void> _runSmoke(NitroTypeCoverage tc) async {
   for (var i = 0; i < rich.length; i++) {
     final v = 3 + i;
     _expect(rich[i].label == 'rich-$v', 'richStructStream label $i');
-    _expect(rich[i].bytes.join(',') == '${v & 0xff},${(v + 1) & 0xff}', 'richStructStream bytes $i');
-    _expect(rich[i].origin.x == v.toDouble() && rich[i].origin.y == v * 0.5, 'richStructStream origin $i');
+    _expect(
+      rich[i].bytes.join(',') == '${v & 0xff},${(v + 1) & 0xff}',
+      'richStructStream bytes $i',
+    );
+    _expect(
+      rich[i].origin.x == v.toDouble() && rich[i].origin.y == v * 0.5,
+      'richStructStream origin $i',
+    );
     _expect(rich[i].status == TcStatus.ok, 'richStructStream status $i');
     _expect(rich[i].ok == v.isEven, 'richStructStream ok $i');
     _expect(rich[i].count == v, 'richStructStream count $i');
@@ -147,8 +182,14 @@ Future<void> _runSmoke(NitroTypeCoverage tc) async {
     b.timeout(const Duration(seconds: 20)),
   ]);
   for (final list in both) {
-    _expect(list.map((r) => r.label).toList().join(',') == 'rich-1,rich-2', 'richStructStream two-subscriber labels');
-    _expect(list.map((r) => r.count).toList().join(',') == '1,2', 'richStructStream two-subscriber counts');
+    _expect(
+      list.map((r) => r.label).toList().join(',') == 'rich-1,rich-2',
+      'richStructStream two-subscriber labels',
+    );
+    _expect(
+      list.map((r) => r.count).toList().join(',') == '1,2',
+      'richStructStream two-subscriber counts',
+    );
   }
   // ignore: avoid_print
   print('TC_RELEASE|richStructStreamTwoSubscribers:ok');
@@ -159,12 +200,9 @@ Future<void> main() async {
   await ensureNitroTypeCoverageReady();
   final tc = NitroTypeCoverage.instance;
 
-  Directory? docs;
+  File? marker;
   try {
-    final home = Platform.environment['HOME'];
-    if (home != null) {
-      docs = Directory('$home/Documents')..createSync(recursive: true);
-    }
+    marker = File('${Directory.systemTemp.path}/tc_release_smoke.txt');
   } catch (_) {}
 
   var ok = false;
@@ -174,13 +212,13 @@ Future<void> main() async {
     // ignore: avoid_print
     print('TC_RELEASE|OK');
     try {
-      File('${docs!.path}/tc_release_smoke.txt').writeAsStringSync('OK ${DateTime.now()}');
+      marker?.writeAsStringSync('OK ${DateTime.now()}');
     } catch (_) {}
   } catch (e, st) {
     // ignore: avoid_print
     print('TC_RELEASE|ERROR|$e\n$st');
     try {
-      File('${docs!.path}/tc_release_smoke.txt').writeAsStringSync('ERROR $e\n$st');
+      marker?.writeAsStringSync('ERROR $e\n$st');
     } catch (_) {}
   }
   await Future<void>.delayed(const Duration(seconds: 2));
