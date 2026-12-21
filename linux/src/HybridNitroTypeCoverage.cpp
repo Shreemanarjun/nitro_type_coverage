@@ -856,6 +856,7 @@ public:
         return nitro_encode_map<int64_t>(entries, 1, [](NitroRecordWriter& w, const int64_t& v) { w.writeInt(v); });
     }
     int64_t asyncHandleFirstByte(void* buffer) override { return buffer ? (int64_t)(*static_cast<uint8_t*>(buffer)) : -1; }
+    int64_t asyncAnyNativeId(int64_t obj) override { return obj; }
 
     // ── Gap 9: non-contiguous enum round-trip ────────────────────────────────
     TcPriority echoPriority(TcPriority value) override { return value; }

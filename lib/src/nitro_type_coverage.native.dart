@@ -671,6 +671,10 @@ abstract class NitroTypeCoverage extends HybridObject {
   @nitroAsync
   Future<int> asyncHandleFirstByte(NativeHandle<Void> buffer);
 
+  // AnyNativeObject param (opaque instance id) through the dispatched path.
+  @nitroAsync
+  Future<int> asyncAnyNativeId(AnyNativeObject obj);
+
   // ── §59: Gap 9 — non-contiguous enum round-trip ──────────────────────────
   TcPriority echoPriority(TcPriority value);
 

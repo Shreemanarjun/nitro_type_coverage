@@ -482,6 +482,8 @@ public class NitroTypeCoverageImpl: NSObject, HybridNitroTypeCoverageProtocol {
         return Int64(b.load(as: UInt8.self))
     }
 
+    public func asyncAnyNativeId(obj: Int64) async throws -> Int64 { obj }
+
     // ── §59: Gap 9 — non-contiguous enum round-trip ───────────────────────────
     public func echoPriority(value: TcPriority) -> TcPriority { value }
 

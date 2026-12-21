@@ -3806,6 +3806,17 @@ void main() {
       expect(tc.bufferFill(asyncHandle, 4, 7), 4);
       expect(await tc.asyncHandleFirstByte(asyncHandle), 7);
     });
+
+    testWidgets('asyncAnyNativeId passes AnyNativeObject by instance id', (
+      t,
+    ) async {
+      const sender = AnyNativeObject(42);
+      expect(await tc.asyncAnyNativeId(sender), 42);
+      final results = await Future.wait([
+        for (var i = 0; i < 5; i++) tc.asyncAnyNativeId(sender),
+      ]);
+      expect(results, everyElement(42));
+    });
   });
 
   // ══════════════════════════════════════════════════════════════════════════

@@ -1059,6 +1059,12 @@ public:
         // return 0;
     }
 
+    int64_t asyncAnyNativeId(int64_t obj) override {
+        // TODO: implement asyncAnyNativeId
+        throw std::runtime_error("Not implemented: asyncAnyNativeId");
+        // return 0;
+    }
+
     TcPriority echoPriority(TcPriority value) override {
         // TODO: implement echoPriority
         throw std::runtime_error("Not implemented: echoPriority");

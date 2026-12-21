@@ -516,6 +516,8 @@ class NitroTypeCoverageImpl : HybridNitroTypeCoverageSpec {
     override suspend fun asyncHandleFirstByte(buffer: Long): Long =
         if (buffer == 0L) -1L else (_getByte(buffer).toInt() and 0xFF).toLong()
 
+    override suspend fun asyncAnyNativeId(obj: Long): Long = obj
+
     // ── §59: Gap 9 — non-contiguous enum round-trip ───────────────────────────
     override fun echoPriority(value: TcPriority): TcPriority = value
 
