@@ -265,3 +265,7 @@ scripts/linux_container_test.sh '§80'    # one integration group
 
 It found the direct-C++ struct-return double free (§71) that macOS, iOS and
 Android never exercise, since those go through Swift and Kotlin.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
