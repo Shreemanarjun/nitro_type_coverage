@@ -96,6 +96,10 @@ abstract class NitroTypeCoverage extends HybridObject {
   /// Round-trips every wasm32 struct field slot (see [TcRichStruct]).
   TcRichStruct echoRichStruct(TcRichStruct value);
 
+  /// Round-trips a struct with non-flat (heap) fields: nested struct, record,
+  /// variant, String map and NitroAnyMap.
+  TcPayloadBag echoPayloadBag(TcPayloadBag value);
+
   // ── @HybridRecord ─────────────────────────────────────────────────────────
   TcConfig echoConfig(TcConfig value);
 
@@ -947,6 +951,24 @@ class TcRichStruct {
     required this.status,
     required this.ok,
     required this.count,
+  });
+}
+
+/// Non-flat @HybridStruct: heap-owned field kinds (nested struct, record,
+/// variant, String map, NitroAnyMap) that all cross as owned encoded pointers.
+@HybridStruct()
+class TcPayloadBag {
+  final TcPoint point;
+  final TcConfig config;
+  final TcEvent event;
+  final Map<String, int> counts;
+  final NitroAnyMap extras;
+  TcPayloadBag({
+    required this.point,
+    required this.config,
+    required this.event,
+    required this.counts,
+    required this.extras,
   });
 }
 

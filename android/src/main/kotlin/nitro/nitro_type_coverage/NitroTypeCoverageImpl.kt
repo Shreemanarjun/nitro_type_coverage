@@ -21,6 +21,7 @@ import nitro.nitro_type_coverage_module.TcPacket
 import nitro.nitro_type_coverage_module.TcEvent
 import nitro.nitro_type_coverage_module.TcPoint
 import nitro.nitro_type_coverage_module.TcRichStruct
+import nitro.nitro_type_coverage_module.TcPayloadBag
 import nitro.nitro_type_coverage_module.TcOptScalars
 import nitro.nitro_type_coverage_module.TcStatus
 import nitro.nitro_type_coverage_module.TcPriority
@@ -81,6 +82,7 @@ class NitroTypeCoverageImpl : HybridNitroTypeCoverageSpec {
     // ── Struct ────────────────────────────────────────────────────────────────
     override fun echoPoint(value: TcPoint): TcPoint = value
     override fun echoRichStruct(value: TcRichStruct): TcRichStruct = value
+    override fun echoPayloadBag(value: TcPayloadBag): TcPayloadBag = value
 
     // ── @HybridRecord ─────────────────────────────────────────────────────────
     override fun echoConfig(value: TcConfig): TcConfig = value

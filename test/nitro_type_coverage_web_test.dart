@@ -19,6 +19,7 @@ import 'dart:typed_data';
 
 import 'package:test/test.dart';
 
+import 'package:nitro/nitro.dart';
 import 'package:nitro_type_coverage/nitro_type_coverage.dart';
 
 void main() {
@@ -506,6 +507,40 @@ void main() {
         final r = api.echoRichStruct(sample());
         expect(r.count, 1 << 40, reason: 'iteration $i');
       }
+    });
+  });
+
+  group('non-flat struct fields (wasm32 heap slots)', () {
+    test('nested struct, record, variant, map and NitroAnyMap round-trip', () {
+      final input = TcPayloadBag(
+        point: TcPoint(x: 1.25, y: -2.5, z: 3.75),
+        config: TcConfig(name: 'bag', count: 17, enabled: true, threshold: 0.5),
+        event: const TcEventTap(x: 7, y: -9),
+        counts: {'alpha': 1, 'beta': -2, 'gamma': 300},
+        extras: NitroAnyMap.fromDynamic({
+          'name': 'nested',
+          'count': 42,
+          'ratio': 1.5,
+          'enabled': true,
+          'missing': null,
+          'tags': ['a', 'b'],
+          'inner': {'k': 9},
+        }),
+      );
+      final out = api.echoPayloadBag(input);
+      expect([out.point.x, out.point.y, out.point.z], [1.25, -2.5, 3.75]);
+      expect([out.config.name, out.config.count, out.config.enabled, out.config.threshold], ['bag', 17, true, 0.5]);
+      expect(out.event, isA<TcEventTap>());
+      final tap = out.event as TcEventTap;
+      expect([tap.x, tap.y], [7, -9]);
+      expect(out.counts, {'alpha': 1, 'beta': -2, 'gamma': 300});
+      final extras = out.extras.toDynamic();
+      expect(extras['name'], 'nested');
+      expect(extras['count'], 42);
+      expect(extras['enabled'], true);
+      expect(extras['missing'], isNull);
+      expect(extras['tags'], ['a', 'b']);
+      expect(extras['inner'], {'k': 9});
     });
   });
 

@@ -153,7 +153,7 @@ static TcEvent nitro_decode_TcEvent_fromReader(NitroRecordReader& _r) {
     case 3: {
         TcEventNullable _c{};
         if (_r.readBool()) { _c.count = _r.readInt(); }
-        if (_r.readBool()) { _c.status = nitro_TcStatus_fromIndex(_r.readInt()); }
+        if (_r.readBool()) { _c.status = nitro_nitro_type_coverage_TcStatus_fromIndex(_r.readInt()); }
         if (_r.readBool()) { _c.config = TcConfig::fromReader(_r); }
         if (_r.readBool()) { int32_t _n = _r.readInt32(); auto& _vec = _c.samples.emplace(); _vec.reserve((size_t)_n); for (int32_t _i = 0; _i < _n; _i++) _vec.push_back(_r.readInt()); }
         return _c;
@@ -379,6 +379,7 @@ public:
     // ── Struct ───────────────────────────────────────────────────────────────
     TcPoint echoPoint(const TcPoint& value) override { return value; }
     TcRichStruct echoRichStruct(const TcRichStruct& value) override { return value; }
+    TcPayloadBag echoPayloadBag(const TcPayloadBag& value) override { return value; }
     TcOptScalars echoOptScalars(const TcOptScalars& value) override { return value; }
 
     // ── @HybridRecord ────────────────────────────────────────────────────────
@@ -598,7 +599,7 @@ public:
         return nitro_encode_map<TcEvent>(entries, 5, [](NitroRecordWriter& w, const TcEvent& v) {
             // Mirror of the decode above: [4B blobLen][4B variantLen][tag+fields].
             NitroRecordWriter inner;
-            nitro_encode_TcEvent(v, inner);
+            nitro_encode_nitro_type_coverage_TcEvent(v, inner);
             const NitroCppBuffer ib = inner.toBuffer();
             w.writeInt32((int32_t)ib.size + 4); // outer blob length
             w.writeInt32((int32_t)ib.size);     // variant's own prefix
@@ -666,8 +667,8 @@ public:
         return nitro_encode_simple_list<bool>(items, [](NitroRecordWriter& w, const bool& e) { w.writeBool(e); });
     }
     NitroCppBuffer echoPointList(NitroCppBuffer values) override {
-        auto items = nitro_decode_list_param<TcPoint>(values, true, &nitro_TcPoint_fromReader);
-        return nitro_encode_indexed_list<TcPoint>(items, [](NitroRecordWriter& w, const TcPoint& e) { nitro_TcPoint_encodeInto(e, w); });
+        auto items = nitro_decode_list_param<TcPoint>(values, true, &nitro_nitro_type_coverage_TcPoint_fromReader);
+        return nitro_encode_indexed_list<TcPoint>(items, [](NitroRecordWriter& w, const TcPoint& e) { nitro_nitro_type_coverage_TcPoint_encodeInto(e, w); });
     }
 
     // ── @NitroNativeAsync with typed returns ─────────────────────────────────
@@ -740,7 +741,7 @@ public:
         });
     }
     void configureStatusStream(int64_t count) override {
-        static const TcStatus statuses[3] = { TCSTATUS_OK, TCSTATUS_ERROR, TCSTATUS_PENDING };
+        static const TcStatus statuses[3] = { NITRO_NITRO_TYPE_COVERAGE_TCSTATUS_OK, NITRO_NITRO_TYPE_COVERAGE_TCSTATUS_ERROR, NITRO_NITRO_TYPE_COVERAGE_TCSTATUS_PENDING };
         nitro_run_detached([this, count]() {
             for (int64_t i = 0; i < count; i++) emit_statusStream(statuses[i % 3]);
         });
@@ -812,7 +813,7 @@ public:
             emit_bytesFrames(NitroCppBuffer{b.data(), b.size()});
             const float f[2] = {(float)i, (float)i + 0.5f};
             emit_floatFrames(NitroCppBuffer{(const uint8_t*)f, sizeof(f)});
-            emit_dateFrames(i * 1000);
+            emit_dateFrames(i * 1000000);
         }
     }
     int64_t sumU16(const uint16_t* v, size_t n) override { int64_t s = 0; for (size_t i = 0; i < n; i++) s += v[i]; return s; }
@@ -859,8 +860,8 @@ public:
 
     // ── @NitroVariant ────────────────────────────────────────────────────────
     NitroCppBuffer echoEvent(NitroCppBuffer event) override {
-        TcEvent e = nitro_decode_TcEvent(event);
-        return nitro_TcEvent_to_native(e);
+        TcEvent e = nitro_decode_nitro_type_coverage_TcEvent(event);
+        return nitro_nitro_type_coverage_TcEvent_to_native(e);
     }
 
     // ── @NitroResult ─────────────────────────────────────────────────────────
@@ -889,8 +890,8 @@ public:
     // ── @nitroAsync + @NitroOwned/@NitroVariant/@NitroResult ─────────────────
     void* asyncAcquireBuffer(int64_t size) override { return malloc((size_t)size); }
     NitroCppBuffer asyncEchoEvent(NitroCppBuffer event) override {
-        TcEvent e = nitro_decode_TcEvent(event);
-        return nitro_TcEvent_to_native(e);
+        TcEvent e = nitro_decode_nitro_type_coverage_TcEvent(event);
+        return nitro_nitro_type_coverage_TcEvent_to_native(e);
     }
     double asyncSafeDiv(double a, double b) override {
         if (b == 0.0) throw std::runtime_error("division by zero");
@@ -920,9 +921,9 @@ public:
     // ── Gap 13: @NitroVariant as callback parameter ──────────────────────────
     void onEventCallback(std::function<void(NitroCppBuffer)> handler) override {
         TcEventTap tap{}; tap.x = 10; tap.y = 20;
-        handler(nitro_TcEvent_to_native(TcEvent{tap}));
+        handler(nitro_nitro_type_coverage_TcEvent_to_native(TcEvent{tap}));
         TcEventScroll scroll{}; scroll.delta = 1.5;
-        handler(nitro_TcEvent_to_native(TcEvent{scroll}));
+        handler(nitro_nitro_type_coverage_TcEvent_to_native(TcEvent{scroll}));
     }
 
     // ── Gap 17: @NitroVariant as Stream item ─────────────────────────────────
@@ -931,10 +932,10 @@ public:
             for (int64_t i = 0; i < count; i++) {
                 if (i % 2 == 0) {
                     TcEventTap tap{}; tap.x = i; tap.y = i * 2;
-                    emit_eventStream(nitro_TcEvent_to_native(TcEvent{tap}));
+                    emit_eventStream(nitro_nitro_type_coverage_TcEvent_to_native(TcEvent{tap}));
                 } else {
                     TcEventScroll scroll{}; scroll.delta = (double)i;
-                    emit_eventStream(nitro_TcEvent_to_native(TcEvent{scroll}));
+                    emit_eventStream(nitro_nitro_type_coverage_TcEvent_to_native(TcEvent{scroll}));
                 }
             }
         });
@@ -942,7 +943,7 @@ public:
 
     // ── List<@HybridEnum> ─────────────────────────────────────────────────────
     NitroCppBuffer getStatusList() override {
-        std::vector<TcStatus> values = { TCSTATUS_OK, TCSTATUS_ERROR, TCSTATUS_PENDING };
+        std::vector<TcStatus> values = { NITRO_NITRO_TYPE_COVERAGE_TCSTATUS_OK, NITRO_NITRO_TYPE_COVERAGE_TCSTATUS_ERROR, NITRO_NITRO_TYPE_COVERAGE_TCSTATUS_PENDING };
         return nitro_encode_simple_list<TcStatus>(values, [](NitroRecordWriter& w, const TcStatus& e) { w.writeInt(static_cast<int64_t>(e)); });
     }
     NitroCppBuffer echoStatusList(NitroCppBuffer values) override {
@@ -956,24 +957,24 @@ public:
         { TcEventTap c{}; c.x = 1; c.y = 2; values.push_back(c); }
         { TcEventScroll c{}; c.delta = 3.5; values.push_back(c); }
         { TcEventResize c{}; c.width = 100; c.height = 200; values.push_back(c); }
-        return nitro_encode_simple_list<TcEvent>(values, [](NitroRecordWriter& w, const TcEvent& e) { nitro_encode_TcEvent(e, w); });
+        return nitro_encode_simple_list<TcEvent>(values, [](NitroRecordWriter& w, const TcEvent& e) { nitro_encode_nitro_type_coverage_TcEvent(e, w); });
     }
     NitroCppBuffer echoEventList(NitroCppBuffer values) override {
         auto items = nitro_decode_list_param<TcEvent>(values, false, &nitro_decode_TcEvent_fromReader);
-        return nitro_encode_simple_list<TcEvent>(items, [](NitroRecordWriter& w, const TcEvent& e) { nitro_encode_TcEvent(e, w); });
+        return nitro_encode_simple_list<TcEvent>(items, [](NitroRecordWriter& w, const TcEvent& e) { nitro_encode_nitro_type_coverage_TcEvent(e, w); });
     }
 
     // ── @NitroVariant as property type ───────────────────────────────────────
     NitroCppBuffer get_currentEvent() const override { return const_cast<HybridNitroTypeCoverageImpl*>(this)->_currentEventBuffer(); }
-    void set_currentEvent(NitroCppBuffer value) override { _currentEvent = nitro_decode_TcEvent(value); }
+    void set_currentEvent(NitroCppBuffer value) override { _currentEvent = nitro_decode_nitro_type_coverage_TcEvent(value); }
 
     // ── Nullable enum/String stream items ────────────────────────────────────
     void configureNullableStatusStream(int64_t count) override {
         nitro_run_detached([this, count]() {
             for (int64_t i = 0; i < count; i++) {
                 if (i % 3 == 0) { emit_nullableStatusStream(std::nullopt); }
-                else if (i % 3 == 1) { emit_nullableStatusStream(std::make_optional(TCSTATUS_OK)); }
-                else { emit_nullableStatusStream(std::make_optional(TCSTATUS_ERROR)); }
+                else if (i % 3 == 1) { emit_nullableStatusStream(std::make_optional(NITRO_NITRO_TYPE_COVERAGE_TCSTATUS_OK)); }
+                else { emit_nullableStatusStream(std::make_optional(NITRO_NITRO_TYPE_COVERAGE_TCSTATUS_ERROR)); }
             }
         });
     }
@@ -1096,8 +1097,8 @@ public:
         });
     }
     void nativeAsyncEvent(NitroCppBuffer value, NitroError*, int64_t dartPort) override {
-        TcEvent e = nitro_decode_TcEvent(value);
-        nitro_run_detached([e, dartPort]() { nitro_post_buffer(dartPort, nitro_TcEvent_to_native(e)); });
+        TcEvent e = nitro_decode_nitro_type_coverage_TcEvent(value);
+        nitro_run_detached([e, dartPort]() { nitro_post_buffer(dartPort, nitro_nitro_type_coverage_TcEvent_to_native(e)); });
     }
     void nativeAsyncConfigList(NitroCppBuffer values, NitroError*, int64_t dartPort) override {
         auto items = nitro_decode_list_param<TcConfig>(values, true, &TcConfig::fromReader);
@@ -1116,7 +1117,7 @@ public:
     void nativeAsyncEventList(NitroCppBuffer values, NitroError*, int64_t dartPort) override {
         auto items = nitro_decode_list_param<TcEvent>(values, false, &nitro_decode_TcEvent_fromReader);
         nitro_run_detached([items, dartPort]() {
-            NitroCppBuffer out = nitro_encode_simple_list<TcEvent>(items, [](NitroRecordWriter& w, const TcEvent& e) { nitro_encode_TcEvent(e, w); });
+            NitroCppBuffer out = nitro_encode_simple_list<TcEvent>(items, [](NitroRecordWriter& w, const TcEvent& e) { nitro_encode_nitro_type_coverage_TcEvent(e, w); });
             nitro_post_buffer(dartPort, out);
         });
     }
@@ -1266,7 +1267,7 @@ public:
                 item.bytes = bytes.data();
                 item.bytesLength = (int64_t)bytes.size();
                 item.origin = &origin;
-                item.status = (int32_t)TCSTATUS_OK;
+                item.status = (int32_t)NITRO_NITRO_TYPE_COVERAGE_TCSTATUS_OK;
                 item.ok = (v % 2 == 0) ? 1 : 0;
                 item.count = v;
                 emit_richStructStream(item);
@@ -1295,12 +1296,12 @@ private:
     std::string _tag;
     std::optional<double> _nullableRate;
     bool _enabled = false;
-    TcStatus _currentStatus = TCSTATUS_OK;
+    TcStatus _currentStatus = NITRO_NITRO_TYPE_COVERAGE_TCSTATUS_OK;
     std::optional<int64_t> _nullableCounter;
     std::optional<bool> _optionalFlag;
     TcEvent _currentEvent = TcEventTap{0, 0};
 
-    NitroCppBuffer _currentEventBuffer() { return nitro_TcEvent_to_native(_currentEvent); }
+    NitroCppBuffer _currentEventBuffer() { return nitro_nitro_type_coverage_TcEvent_to_native(_currentEvent); }
 
     // ── Coalescer (issue #39) ────────────────────────────────────────────────
     std::mutex _coalMtx;

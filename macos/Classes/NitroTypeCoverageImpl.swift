@@ -60,6 +60,7 @@ public class NitroTypeCoverageImpl: NSObject, HybridNitroTypeCoverageProtocol {
     // ── Struct ────────────────────────────────────────────────────────────────
     public func echoPoint(value: TcPoint) -> TcPoint { value }
     public func echoRichStruct(value: TcRichStruct) -> TcRichStruct { value }
+    public func echoPayloadBag(value: TcPayloadBag) -> TcPayloadBag { value }
 
     // ── @HybridRecord ─────────────────────────────────────────────────────────
     public func echoConfig(value: TcConfig) -> TcConfig { value }

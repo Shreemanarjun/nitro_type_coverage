@@ -141,6 +141,11 @@ public:
         throw std::runtime_error("Not implemented: echoRichStruct");
     }
 
+    TcPayloadBag echoPayloadBag(const TcPayloadBag& value) override {
+        // TODO: implement echoPayloadBag
+        throw std::runtime_error("Not implemented: echoPayloadBag");
+    }
+
     NitroCppBuffer echoConfig(NitroCppBuffer value) override {
         // TODO: implement echoConfig
         throw std::runtime_error("Not implemented: echoConfig");

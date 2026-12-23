@@ -7619,6 +7619,47 @@ void main() {
     });
   });
 
+  group('non-flat struct fields', () {
+    testWidgets('nested struct, record, variant, map and NitroAnyMap round-trip', (_) async {
+      final input = TcPayloadBag(
+        point: TcPoint(x: 1.25, y: -2.5, z: 3.75),
+        config: TcConfig(name: 'bag', count: 17, enabled: true, threshold: 0.5),
+        event: const TcEventTap(x: 7, y: -9),
+        counts: {'alpha': 1, 'beta': -2, 'gamma': 300},
+        extras: NitroAnyMap.fromDynamic({
+          'name': 'nested',
+          'count': 42,
+          'ratio': 1.5,
+          'enabled': true,
+          'missing': null,
+          'tags': ['a', 'b'],
+          'inner': {'k': 9},
+        }),
+      );
+      final out = tc.echoPayloadBag(input);
+      expect(out.point.x, 1.25);
+      expect(out.point.y, -2.5);
+      expect(out.point.z, 3.75);
+      expect(out.config.name, 'bag');
+      expect(out.config.count, 17);
+      expect(out.config.enabled, isTrue);
+      expect(out.config.threshold, 0.5);
+      expect(out.event, isA<TcEventTap>());
+      final tap = out.event as TcEventTap;
+      expect(tap.x, 7);
+      expect(tap.y, -9);
+      expect(out.counts, {'alpha': 1, 'beta': -2, 'gamma': 300});
+      final extras = out.extras.toDynamic();
+      expect(extras['name'], 'nested');
+      expect(extras['count'], 42);
+      expect(extras['ratio'], closeTo(1.5, 1e-12));
+      expect(extras['enabled'], isTrue);
+      expect(extras['missing'], isNull);
+      expect(extras['tags'], ['a', 'b']);
+      expect(extras['inner'], {'k': 9});
+    });
+  });
+
   group('§84 coverage gaps', () {
     testWidgets('typed-data and DateTime stream items arrive with the right element type', (_) async {
       const n = 12;
