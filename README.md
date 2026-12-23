@@ -85,7 +85,18 @@ cd nitro_type_coverage
 ./scripts/run_tests.sh
 ```
 
-The script regenerates all bridges, syncs platform files, detects every available device, and runs integration tests. It skips platforms unavailable on the current host (macOS required for iOS; Linux/Windows host required for their respective targets).
+The script regenerates all bridges, runs `nitrogen link` to sync every module's platform files (with Swift shared-declaration dedup), detects every available device, and runs integration tests. It skips platforms unavailable on the current host (macOS required for iOS; Linux/Windows host required for their respective targets).
+
+### Release-mode device smoke
+
+`flutter test` cannot build integration tests in release mode and `flutter drive --release` rejects non-web devices. `example/lib/release_smoke_main.dart` is a headless release app target that exercises the §89 stream container / `AnyNativeObject` / struct surface through the release bridge and prints `TC_RELEASE|...` markers (also writing `Documents/tc_release_smoke.txt` in the iOS app container):
+
+```sh
+cd example
+flutter run --release -d <macos|android-device|ios-device> -t lib/release_smoke_main.dart
+```
+
+On macOS/Android watch for `TC_RELEASE|OK`; on iOS release pull the container file with `xcrun devicectl device copy from --domain-type appDataContainer --domain-identifier nitro.nitroTypeCoverageExample --source Documents/tc_release_smoke.txt ...`.
 
 ### Platform-specific runs
 
@@ -105,13 +116,8 @@ The script regenerates all bridges, syncs platform files, detects every availabl
 cd nitro_type_coverage
 dart run build_runner build --delete-conflicting-outputs
 
-# 2. Sync Apple platform files
-cp lib/src/generated/swift/nitro_type_coverage.bridge.g.swift ios/Classes/
-cp lib/src/generated/swift/nitro_type_coverage.bridge.g.swift macos/Classes/
-cp lib/src/generated/cpp/nitro_type_coverage.bridge.g.cpp     ios/Classes/nitro_type_coverage.bridge.g.mm
-cp lib/src/generated/cpp/nitro_type_coverage.bridge.g.cpp     macos/Classes/nitro_type_coverage.bridge.g.mm
-cp lib/src/generated/cpp/nitro_type_coverage.bridge.g.h       ios/Classes/
-cp lib/src/generated/cpp/nitro_type_coverage.bridge.g.h       macos/Classes/
+# 2. Sync every module's Apple platform files (dedupes shared Swift decls)
+dart run ../../flutter_package/nitro_ecosystem/packages/nitrogen_cli/bin/nitrogen.dart link --no-ui
 
 # 3. Run on a specific device
 cd example
@@ -215,11 +221,11 @@ Methods annotated with `@NitroResult` return a `NitroResultValue<T>` in Dart (`N
 
 ### Platform sync requirement
 
-After every `build_runner build`, the following files **must** be manually copied to the platform directories (the `run_tests.sh` script does this automatically):
+After every `build_runner build`, run `nitrogen link --no-ui` (the `run_tests.sh` script does this automatically for the workspace CLI). It syncs **all** generated bridge modules — `nitro_type_coverage`, `tc_second`, `tc_shared` — into `ios/Classes/`, `macos/Classes/`, and the SPM `Sources/NitroTypeCoverage/` targets, and deduplicates shared Swift declarations per module. Raw-copying one module's generated Swift file into `Classes/` breaks that dedup and the other modules' stale pairs.
 
 | Source | Destination(s) |
 |---|---|
-| `lib/src/generated/swift/*.bridge.g.swift` | `ios/Classes/`, `macos/Classes/`, `macos/nitro_type_coverage/Sources/NitroTypeCoverage/` |
+| `lib/src/generated/swift/*.bridge.g.swift` | deduped into `ios/Classes/`, `macos/Classes/`, `macos/nitro_type_coverage/Sources/NitroTypeCoverage/`, `ios/nitro_type_coverage/Sources/NitroTypeCoverage/` |
 | `lib/src/generated/cpp/*.bridge.g.cpp` | `ios/Classes/*.bridge.g.mm`, `macos/Classes/*.bridge.g.mm` |
 | `lib/src/generated/cpp/*.bridge.g.h` | `ios/Classes/`, `macos/Classes/` |
 
@@ -259,3 +265,7 @@ scripts/linux_container_test.sh '§80'    # one integration group
 
 It found the direct-C++ struct-return double free (§71) that macOS, iOS and
 Android never exercise, since those go through Swift and Kotlin.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

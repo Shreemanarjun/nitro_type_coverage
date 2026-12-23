@@ -67,28 +67,17 @@ regen() {
   (cd "$PLUGIN_DIR" && flutter pub run build_runner build --delete-conflicting-outputs)
   log_ok "Code generation complete"
 
-  if is_darwin; then
-    log_info "Syncing generated files to Apple platform directories..."
-    local GEN="$PLUGIN_DIR/lib/src/generated"
-    # Swift bridge
-    cp "$GEN/swift/nitro_type_coverage.bridge.g.swift" "$PLUGIN_DIR/ios/Classes/nitro_type_coverage.bridge.g.swift"
-    cp "$GEN/swift/nitro_type_coverage.bridge.g.swift" "$PLUGIN_DIR/macos/Classes/nitro_type_coverage.bridge.g.swift"
-    cp "$GEN/swift/nitro_type_coverage.bridge.g.swift" "$PLUGIN_DIR/macos/nitro_type_coverage/Sources/NitroTypeCoverage/nitro_type_coverage.bridge.g.swift"
-    cp "$GEN/swift/nitro_type_coverage.bridge.g.swift" "$PLUGIN_DIR/ios/nitro_type_coverage/Sources/NitroTypeCoverage/nitro_type_coverage.bridge.g.swift"
-    # ObjC++ bridge (includes _release symbols)
-    cp "$GEN/cpp/nitro_type_coverage.bridge.g.cpp" "$PLUGIN_DIR/ios/Classes/nitro_type_coverage.bridge.g.mm"
-    cp "$GEN/cpp/nitro_type_coverage.bridge.g.cpp" "$PLUGIN_DIR/macos/Classes/nitro_type_coverage.bridge.g.mm"
-    # SwiftPM C++ targets are 3-line shims that #include the generated .cpp by
-    # relative path (always fresh); only the shared header copies need syncing.
-    cp "$PLUGIN_DIR/src/native/nitro_background.h" "$PLUGIN_DIR/ios/nitro_type_coverage/Sources/NitroTypeCoverageCpp/include/nitro_background.h"
-    cp "$PLUGIN_DIR/src/native/nitro_background.h" "$PLUGIN_DIR/macos/nitro_type_coverage/Sources/NitroTypeCoverageCpp/include/nitro_background.h"
-    cp "$PLUGIN_DIR/src/native/nitro_completion_batch.h" "$PLUGIN_DIR/ios/nitro_type_coverage/Sources/NitroTypeCoverageCpp/include/nitro_completion_batch.h"
-    cp "$PLUGIN_DIR/src/native/nitro_completion_batch.h" "$PLUGIN_DIR/macos/nitro_type_coverage/Sources/NitroTypeCoverageCpp/include/nitro_completion_batch.h"
-    cp "$PLUGIN_DIR/src/native/nitro_worker_pool.h" "$PLUGIN_DIR/ios/nitro_type_coverage/Sources/NitroTypeCoverageCpp/include/nitro_worker_pool.h"
-    cp "$PLUGIN_DIR/src/native/nitro_worker_pool.h" "$PLUGIN_DIR/macos/nitro_type_coverage/Sources/NitroTypeCoverageCpp/include/nitro_worker_pool.h"
-    cp "$GEN/cpp/nitro_type_coverage.bridge.g.h"   "$PLUGIN_DIR/ios/Classes/nitro_type_coverage.bridge.g.h"
-    cp "$GEN/cpp/nitro_type_coverage.bridge.g.h"   "$PLUGIN_DIR/macos/Classes/nitro_type_coverage.bridge.g.h"
-    log_ok "Apple platform sync complete"
+  # `nitrogen link` owns the Apple sync: it copies every generated bridge
+  # module (nitro_type_coverage, tc_second, …) into Classes/ and SPM Sources/
+  # and deduplicates shared Swift declarations per module. Keep using the
+  # workspace CLI when present, otherwise the one on PATH.
+  local NITROGEN="${NITROGEN:-$PLUGIN_DIR/../../flutter_package/nitro_ecosystem/packages/nitrogen_cli/bin/nitrogen.dart}"
+  if [[ -f "$NITROGEN" ]]; then
+    (cd "$PLUGIN_DIR" && dart run "$NITROGEN" link --no-ui)
+  elif command -v nitrogen >/dev/null 2>&1; then
+    (cd "$PLUGIN_DIR" && nitrogen link --no-ui)
+  else
+    log_warn "nitrogen CLI not found (set NITROGEN=...) — skipping platform link/sync."
   fi
 }
 

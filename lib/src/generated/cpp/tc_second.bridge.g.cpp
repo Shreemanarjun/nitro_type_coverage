@@ -225,7 +225,7 @@ static void nitro_report_jni_exception(JNIEnv* env, jthrowable ex, NitroError* _
 }
 
 static TcSharedVec pack_TcSharedVec_from_jni(JNIEnv* env, jobject obj) {
-    TcSharedVec result;
+    TcSharedVec result{};
     result.x = env->GetDoubleField(obj, g_fid_TcSharedVec_x);
     result.y = env->GetDoubleField(obj, g_fid_TcSharedVec_y);
     return result;
@@ -451,13 +451,13 @@ JNIEXPORT jboolean JNICALL Java_nitro_tc_1second_1module_TcSecondJniBridge_emit_
         env->ExceptionDescribe();
         env->ExceptionClear();
         LOGE("emit_vecs: packing TcSharedVec threw; item dropped");
-        free(st_ptr);
+        tc_second_release_TcSharedVec(st_ptr);
         return JNI_FALSE;
     }
     obj.type = Dart_CObject_kInt64;
     obj.value.as_int64 = (intptr_t)st_ptr;
     if (!Dart_PostCObject_DL(dartPort, &obj)) {
-        free(st_ptr);
+        tc_second_release_TcSharedVec(st_ptr);
         return JNI_FALSE;
     }
     return JNI_TRUE;
@@ -583,11 +583,11 @@ void HybridTcSecond::emit_vecs(TcSharedVec item) {
     for (int64_t _port : _ports) {
         TcSharedVec* st_ptr = (TcSharedVec*)malloc(sizeof(TcSharedVec));
         if (!st_ptr) { break; }
-        *st_ptr = item;
+        *st_ptr = _nitro_clone_TcSharedVec(item);
         obj.type = Dart_CObject_kInt64;
         obj.value.as_int64 = (intptr_t)st_ptr;
         if (!Dart_PostCObject_DL(_port, &obj)) {
-            free(st_ptr);
+            tc_second_release_TcSharedVec(st_ptr);
             g_ports_vecs.remove(_port);
         }
     }
@@ -618,10 +618,13 @@ static std::mutex& _g_instances_mtx() {
     static std::mutex m;
     return m;
 }
-static std::atomic<int64_t>& _g_next_instance_id() {
-    static std::atomic<int64_t> id{1};
+static std::atomic<uint64_t>& _g_next_instance_id() {
+    static std::atomic<uint64_t> id{1};
     return id;
 }
+// AnyNativeObject reference: [16-bit module scope][47-bit local id].
+static constexpr uint64_t _kNitroInstanceScope = 4996ULL;
+static constexpr uint64_t _kNitroInstanceLocalMask = (1ULL << 47) - 1;
 static HybridTcSecondFactory& _g_factory() {
     static HybridTcSecondFactory f;
     return f;
@@ -676,7 +679,9 @@ NITRO_EXPORT int64_t tc_second_create_instance(const char* key) {
         auto inst = _g_factory()(key ? key : "");
         if (!inst) return -1;
         std::lock_guard<std::mutex> _lk(_g_instances_mtx());
-        int64_t id = ++_g_next_instance_id();
+        uint64_t local = _g_next_instance_id().fetch_add(1);
+        if (local > _kNitroInstanceLocalMask) { return -1; }
+        int64_t id = (int64_t)((_kNitroInstanceScope << 47) | local);
         _g_instances()[id] = std::move(inst);
         return id;
     }
@@ -962,8 +967,13 @@ void tc_second_release_vecs_stream(int64_t dart_port) {
 #endif
 }
 
-static int64_t tc_second_g_next_instance_id = 0;
-NITRO_EXPORT int64_t tc_second_create_instance(const char* key) { (void)key; return tc_second_g_next_instance_id++; }
+static int64_t tc_second_g_next_instance_id = 1;
+NITRO_EXPORT int64_t tc_second_create_instance(const char* key) {
+    (void)key;
+    int64_t _local = tc_second_g_next_instance_id++;
+    if (_local > 140737488355327LL) { return -1; }
+    return (int64_t)(((uint64_t)4996ULL << 47) | (uint64_t)_local);
+}
 NITRO_EXPORT void tc_second_destroy_instance(int64_t instanceId) { (void)instanceId; }
 NITRO_EXPORT void tc_second_nitro_free(void* ptr) { if (ptr) { free(ptr); } }
 NITRO_EXPORT void* tc_second_nitro_alloc(size_t size) { return malloc(size); }
@@ -1022,11 +1032,11 @@ void HybridTcSecond::emit_vecs(TcSharedVec item) {
     for (int64_t _port : _ports) {
         TcSharedVec* st_ptr = (TcSharedVec*)malloc(sizeof(TcSharedVec));
         if (!st_ptr) { break; }
-        *st_ptr = item;
+        *st_ptr = _nitro_clone_TcSharedVec(item);
         obj.type = Dart_CObject_kInt64;
         obj.value.as_int64 = (intptr_t)st_ptr;
         if (!Dart_PostCObject_DL(_port, &obj)) {
-            free(st_ptr);
+            tc_second_release_TcSharedVec(st_ptr);
             g_ports_vecs.remove(_port);
         }
     }
@@ -1057,10 +1067,13 @@ static std::mutex& _g_instances_mtx() {
     static std::mutex m;
     return m;
 }
-static std::atomic<int64_t>& _g_next_instance_id() {
-    static std::atomic<int64_t> id{1};
+static std::atomic<uint64_t>& _g_next_instance_id() {
+    static std::atomic<uint64_t> id{1};
     return id;
 }
+// AnyNativeObject reference: [16-bit module scope][47-bit local id].
+static constexpr uint64_t _kNitroInstanceScope = 4996ULL;
+static constexpr uint64_t _kNitroInstanceLocalMask = (1ULL << 47) - 1;
 static HybridTcSecondFactory& _g_factory() {
     static HybridTcSecondFactory f;
     return f;
@@ -1115,7 +1128,9 @@ NITRO_EXPORT int64_t tc_second_create_instance(const char* key) {
         auto inst = _g_factory()(key ? key : "");
         if (!inst) return -1;
         std::lock_guard<std::mutex> _lk(_g_instances_mtx());
-        int64_t id = ++_g_next_instance_id();
+        uint64_t local = _g_next_instance_id().fetch_add(1);
+        if (local > _kNitroInstanceLocalMask) { return -1; }
+        int64_t id = (int64_t)((_kNitroInstanceScope << 47) | local);
         _g_instances()[id] = std::move(inst);
         return id;
     }

@@ -302,7 +302,7 @@ final class _TcSecondWebImpl extends TcSecond {
         }
         final _ptr = (message as num).toInt();
         final _v = _nitroReadStructTcSharedVec(_m, _ptr);
-        _m.nitroFree(_ptr);
+        _m.call('tc_second_release_TcSharedVec', [_ptr.toJS]);
         return _v;
       },
       release: (port) =>

@@ -32,6 +32,19 @@ private func _nitroStringToCString(_ s: String) -> UnsafeMutablePointer<CChar> {
     return ptr
 }
 
+@inline(__always)
+private func _nitroDateToMicros(_ d: Date) -> Int64 {
+    let us = (d.timeIntervalSince1970 * 1_000_000).rounded()
+    if us >= 9223372036854775807.0 { return 9223372036854775807 }
+    if us <= -9223372036854775807.0 { return -9223372036854775807 }
+    return Int64(us)
+}
+
+@inline(__always)
+private func _nitroDateFromMicros(_ us: Int64) -> Date {
+    Date(timeIntervalSince1970: Double(us) / 1_000_000.0)
+}
+
 public protocol NitroEncodable {
     func toNative() -> UnsafeMutablePointer<UInt8>?
 }
@@ -679,6 +692,7 @@ public func _tc_second_register_vecs_stream(
             let ptr = UnsafeMutablePointer<_TcSharedVecC>.allocate(capacity: 1)
             ptr.initialize(to: _TcSharedVecC.fromSwift(item))
             if !emitCb(dartPort, UnsafeMutableRawPointer(ptr)) {
+                _TcSharedVecC.freeOwnedFields(ptr)
                 ptr.deinitialize(count: 1)
                 ptr.deallocate()
                 TcSecondRegistry._vecsCancellables.removeValue(forKey: dartPort)?.cancel()
