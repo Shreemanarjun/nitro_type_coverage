@@ -417,7 +417,7 @@ class NitroTypeCoverageImpl : HybridNitroTypeCoverageSpec {
         for (i in 0 until count) {
             _bytesFramesCh.trySend(ByteArray((i % 5).toInt()) { i.toByte() })
             _floatFramesCh.trySend(floatArrayOf(i.toFloat(), i.toFloat() + 0.5f))
-            _dateFramesCh.trySend(i * 1000)
+            _dateFramesCh.trySend(i * 1000000)
         }
     }
     // JNI has no unsigned arrays: the bits arrive in signed arrays.

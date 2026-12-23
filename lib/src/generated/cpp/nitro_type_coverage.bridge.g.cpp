@@ -8541,10 +8541,13 @@ static std::mutex& _g_instances_mtx() {
     static std::mutex m;
     return m;
 }
-static std::atomic<int64_t>& _g_next_instance_id() {
-    static std::atomic<int64_t> id{1};
+static std::atomic<uint64_t>& _g_next_instance_id() {
+    static std::atomic<uint64_t> id{1};
     return id;
 }
+// AnyNativeObject reference: [16-bit module scope][47-bit local id].
+static constexpr uint64_t _kNitroInstanceScope = 53552ULL;
+static constexpr uint64_t _kNitroInstanceLocalMask = (1ULL << 47) - 1;
 static HybridNitroTypeCoverageFactory& _g_factory() {
     static HybridNitroTypeCoverageFactory f;
     return f;
@@ -8599,7 +8602,9 @@ NITRO_EXPORT int64_t nitro_type_coverage_create_instance(const char* key) {
         auto inst = _g_factory()(key ? key : "");
         if (!inst) return -1;
         std::lock_guard<std::mutex> _lk(_g_instances_mtx());
-        int64_t id = ++_g_next_instance_id();
+        uint64_t local = _g_next_instance_id().fetch_add(1);
+        if (local > _kNitroInstanceLocalMask) { return -1; }
+        int64_t id = (int64_t)((_kNitroInstanceScope << 47) | local);
         _g_instances()[id] = std::move(inst);
         return id;
     }
@@ -18242,8 +18247,13 @@ void nitro_type_coverage_release_date_frames_stream(int64_t dart_port) {
 #endif
 }
 
-static int64_t nitro_type_coverage_g_next_instance_id = 0;
-NITRO_EXPORT int64_t nitro_type_coverage_create_instance(const char* key) { (void)key; return nitro_type_coverage_g_next_instance_id++; }
+static int64_t nitro_type_coverage_g_next_instance_id = 1;
+NITRO_EXPORT int64_t nitro_type_coverage_create_instance(const char* key) {
+    (void)key;
+    int64_t _local = nitro_type_coverage_g_next_instance_id++;
+    if (_local > 140737488355327LL) { return -1; }
+    return (int64_t)(((uint64_t)53552ULL << 47) | (uint64_t)_local);
+}
 NITRO_EXPORT void nitro_type_coverage_destroy_instance(int64_t instanceId) { (void)instanceId; }
 NITRO_EXPORT void nitro_type_coverage_nitro_free(void* ptr) { if (ptr) { free(ptr); } }
 #ifndef __EMSCRIPTEN__
@@ -18932,10 +18942,13 @@ static std::mutex& _g_instances_mtx() {
     static std::mutex m;
     return m;
 }
-static std::atomic<int64_t>& _g_next_instance_id() {
-    static std::atomic<int64_t> id{1};
+static std::atomic<uint64_t>& _g_next_instance_id() {
+    static std::atomic<uint64_t> id{1};
     return id;
 }
+// AnyNativeObject reference: [16-bit module scope][47-bit local id].
+static constexpr uint64_t _kNitroInstanceScope = 53552ULL;
+static constexpr uint64_t _kNitroInstanceLocalMask = (1ULL << 47) - 1;
 static HybridNitroTypeCoverageFactory& _g_factory() {
     static HybridNitroTypeCoverageFactory f;
     return f;
@@ -18990,7 +19003,9 @@ NITRO_EXPORT int64_t nitro_type_coverage_create_instance(const char* key) {
         auto inst = _g_factory()(key ? key : "");
         if (!inst) return -1;
         std::lock_guard<std::mutex> _lk(_g_instances_mtx());
-        int64_t id = ++_g_next_instance_id();
+        uint64_t local = _g_next_instance_id().fetch_add(1);
+        if (local > _kNitroInstanceLocalMask) { return -1; }
+        int64_t id = (int64_t)((_kNitroInstanceScope << 47) | local);
         _g_instances()[id] = std::move(inst);
         return id;
     }

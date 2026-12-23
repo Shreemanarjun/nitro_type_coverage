@@ -1037,6 +1037,11 @@ sealed class TcEvent {
         else -> throw IllegalArgumentException("Unknown TcEvent tag")
       }
     }
+    @JvmStatic fun decode(bytes: ByteArray): TcEvent {
+      val _bb = java.nio.ByteBuffer.wrap(bytes).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+      _bb.getInt()
+      return fromReader(RecordReader(_bb))
+    }
   }
 
   fun writeFields(_nitroW: RecordWriter) {  // not `w`: a case field may be called `w`
@@ -1726,7 +1731,9 @@ interface HybridNitroTypeCoverageSpec {
 @Keep
 object NitroTypeCoverageJniBridge {
     private val _implementations = java.util.concurrent.ConcurrentHashMap<Long, HybridNitroTypeCoverageSpec>()
-    private val _idCounter = java.util.concurrent.atomic.AtomicLong(0)
+    private val _idCounter = java.util.concurrent.atomic.AtomicLong(1)
+    private const val _kInstanceScope = 53552L
+    private const val _kInstanceLocalMask = (1L shl 47) - 1
     private var _factory: (() -> HybridNitroTypeCoverageSpec)? = null
     private val _asyncExecutor = java.util.concurrent.Executors.newCachedThreadPool(
         java.util.concurrent.ThreadFactory { runnable ->
@@ -1860,7 +1867,9 @@ object NitroTypeCoverageJniBridge {
     fun create_instance_call(key: String): Long {
         val factory = _factory ?: throw IllegalStateException(
             "NitroTypeCoverage: no factory registered. Call registerFactory() in onAttachedToEngine().")
-        val id = _idCounter.getAndIncrement()
+        val local = _idCounter.getAndIncrement()
+        if (local > _kInstanceLocalMask) throw IllegalStateException("NitroTypeCoverage: instance id space exhausted")
+        val id = (_kInstanceScope shl 47) or local
         val impl = factory()
         _implementations[id] = impl
         impl.onAttached()
@@ -3172,7 +3181,8 @@ object NitroTypeCoverageJniBridge {
         val impl = _implementations[instanceId] ?: throw IllegalStateException("NitroTypeCoverage instance $instanceId not registered")
         return try {
             val _result = impl.getConfigOrFail(shouldFail)
-            nitroEncodeResultRecord(_result)
+             val _bytes = nitroEncodeResultRecord(_result)
+            _bytes
         } catch (_e: Throwable) {
             nitroEncodeResultError(_e.message ?: "Unknown error")
         }
@@ -3418,7 +3428,8 @@ object NitroTypeCoverageJniBridge {
         val impl = _implementations[instanceId] ?: throw IllegalStateException("NitroTypeCoverage instance $instanceId not registered")
         return try {
             val _result = impl.safeDiv(a, b)
-            nitroEncodeResultFloat64(_result)
+             val _bytes = nitroEncodeResultFloat64(_result)
+            _bytes
         } catch (_e: Throwable) {
             nitroEncodeResultError(_e.message ?: "Unknown error")
         }
@@ -3428,7 +3439,8 @@ object NitroTypeCoverageJniBridge {
         val impl = _implementations[instanceId] ?: throw IllegalStateException("NitroTypeCoverage instance $instanceId not registered")
         return try {
             val _result = impl.validateLabel(label)
-            nitroEncodeResultString(_result)
+             val _bytes = nitroEncodeResultString(_result)
+            _bytes
         } catch (_e: Throwable) {
             nitroEncodeResultError(_e.message ?: "Unknown error")
         }
@@ -3481,7 +3493,8 @@ object NitroTypeCoverageJniBridge {
         val impl = _implementations[instanceId] ?: throw IllegalStateException("NitroTypeCoverage instance $instanceId not registered")
         return try {
             val _result = runBlocking { impl.asyncSafeDiv(a, b) }
-            nitroEncodeResultFloat64(_result)
+             val _bytes = nitroEncodeResultFloat64(_result)
+            _bytes
         } catch (_e: Throwable) {
             nitroEncodeResultError(_e.message ?: "Unknown error")
         }
@@ -3491,7 +3504,8 @@ object NitroTypeCoverageJniBridge {
         val impl = _implementations[instanceId] ?: throw IllegalStateException("NitroTypeCoverage instance $instanceId not registered")
         return try {
             val _result = runBlocking { impl.asyncValidateLabel(label) }
-            nitroEncodeResultString(_result)
+             val _bytes = nitroEncodeResultString(_result)
+            _bytes
         } catch (_e: Throwable) {
             nitroEncodeResultError(_e.message ?: "Unknown error")
         }

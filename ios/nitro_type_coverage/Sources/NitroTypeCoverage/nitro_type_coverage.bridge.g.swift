@@ -42,6 +42,19 @@ private func _nitroStringToCString(_ s: String) -> UnsafeMutablePointer<CChar> {
     return ptr
 }
 
+@inline(__always)
+private func _nitroDateToMicros(_ d: Date) -> Int64 {
+    let us = (d.timeIntervalSince1970 * 1_000_000).rounded()
+    if us >= 9223372036854775807.0 { return 9223372036854775807 }
+    if us <= -9223372036854775807.0 { return -9223372036854775807 }
+    return Int64(us)
+}
+
+@inline(__always)
+private func _nitroDateFromMicros(_ us: Int64) -> Date {
+    Date(timeIntervalSince1970: Double(us) / 1_000_000.0)
+}
+
 private func _nitroCallbackReturnedNothing(_ name: String) -> Never {
     NSException(name: NSExceptionName("NitroCallbackError"), reason: "\(name): the Dart callback threw and returned no value", userInfo: nil).raise()
     fatalError("unreachable")
@@ -2064,7 +2077,7 @@ public func _nitro_type_coverage_call_joinStrings(_ a: UnsafePointer<CChar>?, _ 
 @_cdecl("_nitro_type_coverage_call_echoDateTime")
 public func _nitro_type_coverage_call_echoDateTime(_ value: Int64) -> Int64 {
     guard let impl = NitroTypeCoverageRegistry.impl else { NitroTypeCoverageRegistry.raiseNotRegistered(); return 0 }
-    return Int64((impl.echoDateTime(value: Date(timeIntervalSince1970: Double(value)/1000.0)).timeIntervalSince1970 * 1000).rounded())
+    return _nitroDateToMicros(impl.echoDateTime(value: _nitroDateFromMicros(value)))
 }
 #endif
 
@@ -2073,10 +2086,10 @@ public func _nitro_type_coverage_call_echoDateTime(_ value: Int64) -> Int64 {
 @_cdecl("_nitro_type_coverage_call_echoNullableDateTime")
 public func _nitro_type_coverage_call_echoNullableDateTime(_ value: UnsafeMutablePointer<UInt8>?) -> UnsafeMutablePointer<UInt8>? {
     guard let impl = NitroTypeCoverageRegistry.impl else { NitroTypeCoverageRegistry.raiseNotRegistered(); return nil }
-    let _ndt_result = impl.echoNullableDateTime(value: { guard let _p = value, _p[0] != 0 else { return nil }; var _rv: Int64 = 0; Swift.withUnsafeMutableBytes(of: &_rv) { $0.baseAddress!.copyMemory(from: UnsafeRawPointer(_p + 1), byteCount: 8) }; return Date(timeIntervalSince1970: Double(_rv)/1000.0) }())
+    let _ndt_result = impl.echoNullableDateTime(value: { guard let _p = value, _p[0] != 0 else { return nil }; var _rv: Int64 = 0; Swift.withUnsafeMutableBytes(of: &_rv) { $0.baseAddress!.copyMemory(from: UnsafeRawPointer(_p + 1), byteCount: 8) }; return _nitroDateFromMicros(_rv) }())
     let _out_ndt = UnsafeMutablePointer<UInt8>.allocate(capacity: 9)
     _out_ndt[0] = _ndt_result != nil ? 1 : 0
-    if let _v = _ndt_result { Swift.withUnsafeBytes(of: Int64((_v.timeIntervalSince1970 * 1000).rounded())) { UnsafeMutableRawPointer(_out_ndt + 1).copyMemory(from: $0.baseAddress!, byteCount: 8) } }
+    if let _v = _ndt_result { Swift.withUnsafeBytes(of: _nitroDateToMicros(_v)) { UnsafeMutableRawPointer(_out_ndt + 1).copyMemory(from: $0.baseAddress!, byteCount: 8) } }
     return _out_ndt
 }
 #endif
@@ -4799,10 +4812,10 @@ public func _nitro_type_coverage_call_asyncDateTime_async(_ value: Int64, _ errP
     }
     Task.detached {
         do {
-        let _result = try await impl.asyncDateTime(value: Date(timeIntervalSince1970: Double(value)/1000.0))
+        let _result = try await impl.asyncDateTime(value: _nitroDateFromMicros(value))
         var _obj = Dart_CObject()
         _obj.type = Dart_CObject_kInt64
-        _obj.value.as_int64 = Int64((_result.timeIntervalSince1970 * 1000).rounded())
+        _obj.value.as_int64 = _nitroDateToMicros(_result)
         _ = nitro_type_coverage_nitro_post(dartPort, &_obj)
         } catch {
             if let _errPtr = _errPtr {
@@ -4837,10 +4850,10 @@ public func _nitro_type_coverage_call_nativeAsyncDateTime(_ value: Int64, _ errP
     }
     Task.detached {
         do {
-        let _result = try await impl.nativeAsyncDateTime(value: Date(timeIntervalSince1970: Double(value)/1000.0))
+        let _result = try await impl.nativeAsyncDateTime(value: _nitroDateFromMicros(value))
         var _obj = Dart_CObject()
         _obj.type = Dart_CObject_kInt64
-        _obj.value.as_int64 = Int64((_result.timeIntervalSince1970 * 1000).rounded())
+        _obj.value.as_int64 = _nitroDateToMicros(_result)
         _ = nitro_type_coverage_nitro_post(dartPort, &_obj)
         } catch {
             if let _errPtr = _errPtr {
@@ -6837,7 +6850,7 @@ public func _nitro_type_coverage_register_dateFrames_stream(
 ) {
     NitroTypeCoverageRegistry._dateFramesCancellables[dartPort] =
         NitroTypeCoverageRegistry.impl?.dateFrames.sink { item in
-            if !emitCb(dartPort, Int64((item.timeIntervalSince1970 * 1000).rounded())) { NitroTypeCoverageRegistry._dateFramesCancellables.removeValue(forKey: dartPort)?.cancel() }
+            if !emitCb(dartPort, _nitroDateToMicros(item)) { NitroTypeCoverageRegistry._dateFramesCancellables.removeValue(forKey: dartPort)?.cancel() }
         }
 }
 #endif

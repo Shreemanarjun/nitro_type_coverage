@@ -8,6 +8,19 @@ public protocol NitroEncodable {
     func toNative() -> UnsafeMutablePointer<UInt8>?
 }
 
+@inline(__always)
+private func _nitroDateToMicros(_ d: Date) -> Int64 {
+    let us = (d.timeIntervalSince1970 * 1_000_000).rounded()
+    if us >= 9223372036854775807.0 { return 9223372036854775807 }
+    if us <= -9223372036854775807.0 { return -9223372036854775807 }
+    return Int64(us)
+}
+
+@inline(__always)
+private func _nitroDateFromMicros(_ us: Int64) -> Date {
+    Date(timeIntervalSince1970: Double(us) / 1_000_000.0)
+}
+
 // --- Enums ---
 public enum TcSharedKind: Int64 {
   case alpha = 0

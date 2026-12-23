@@ -3563,7 +3563,7 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
     try {
       final res = _echoDateTimePtr(
         _instanceId,
-        value.millisecondsSinceEpoch,
+        value.microsecondsSinceEpoch,
         _nitroErr,
       );
       NitroRuntime.throwIfOutParamError(
@@ -3571,7 +3571,7 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
         nativeFree: _nitroFree,
         methodName: 'echoDateTime',
       );
-      return DateTime.fromMillisecondsSinceEpoch(res);
+      return DateTime.fromMicrosecondsSinceEpoch(res);
     } finally {
       NitroRuntime.syncEnd(t0, 'echoDateTime');
     }
@@ -3585,7 +3585,7 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
       return withArena((arena) {
         final res = _echoNullableDateTimePtr(
           _instanceId,
-          arena.packInt(value?.millisecondsSinceEpoch),
+          arena.packInt(value?.microsecondsSinceEpoch),
           _nitroErr,
         );
         NitroRuntime.throwIfOutParamError(
@@ -3595,7 +3595,7 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
         );
         final _msResult = res.decoded;
         return _msResult != null
-            ? DateTime.fromMillisecondsSinceEpoch(_msResult)
+            ? DateTime.fromMicrosecondsSinceEpoch(_msResult)
             : null;
       });
     } finally {
@@ -4092,6 +4092,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             }
           })(raw);
         },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
+        },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
         methodName: 'echoIntList',
@@ -4136,6 +4140,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
               _nitroFree(rawPtr);
             }
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -4182,6 +4190,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             }
           })(raw);
         },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
+        },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
         methodName: 'echoStringList',
@@ -4223,6 +4235,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
               nativeFree: _nitroFreeFinalizer,
             );
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -4336,6 +4352,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             }
           })(raw);
         },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
+        },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
         methodName: 'asyncConfig',
@@ -4367,6 +4387,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             _nitroFree(ptr);
             return v;
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -4400,6 +4424,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             return v;
           })(raw);
         },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
+        },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
         methodName: 'asyncNullableDouble',
@@ -4431,6 +4459,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             _nitroFree(ptr);
             return v;
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -4497,6 +4529,12 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             }
           })(raw);
         },
+        onDrop: (raw) {
+          if (raw == null || raw == 0) return;
+          final ptr = Pointer<TcPointFfi>.fromAddress(raw as int);
+          ptr.ref.freeFields(_nitroFree);
+          _nitroFree(ptr);
+        },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
         methodName: 'asyncPoint',
@@ -4555,6 +4593,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
               _nitroFree(rawPtr);
             }
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -5230,6 +5272,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             );
           })(raw);
         },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
+        },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
         methodName: 'echoConfigListSync',
@@ -5504,6 +5550,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             }
           })(raw);
         },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
+        },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
         methodName: 'echoListBool',
@@ -5545,6 +5595,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
               nativeFree: _nitroFreeFinalizer,
             );
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -5669,6 +5723,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             return v;
           })(raw);
         },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
+        },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
         methodName: 'nativeAsyncNullableInt',
@@ -5701,6 +5759,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             return v;
           })(raw);
         },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
+        },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
         methodName: 'nativeAsyncNullableDouble',
@@ -5732,6 +5794,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             _nitroFree(ptr);
             return v;
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -5817,6 +5883,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             }
           })(raw);
         },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
+        },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
         methodName: 'nativeAsyncConfig',
@@ -5855,6 +5925,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
               _nitroFree(rawPtr);
             }
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -5908,6 +5982,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             }
           })(raw);
         },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
+        },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
         methodName: 'nativeAsyncNullableConfig',
@@ -5945,6 +6023,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
               _nitroFree(rawPtr);
             }
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -5988,6 +6070,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             );
           })(raw);
         },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
+        },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
         methodName: 'nativeAsyncConfigList',
@@ -6023,11 +6109,19 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
               );
             }
             final rawPtr = Pointer<Uint8>.fromAddress(raw as int);
-            return RecordReader.decodeList(
-              rawPtr,
-              (r) => r.readInt().toTcStatus(),
-            );
+            try {
+              return RecordReader.decodeList(
+                rawPtr,
+                (r) => r.readInt().toTcStatus(),
+              );
+            } finally {
+              _nitroFree(rawPtr);
+            }
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -6060,11 +6154,19 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
               );
             }
             final rawPtr = Pointer<Uint8>.fromAddress(raw as int);
-            return RecordReader.decodeList(
-              rawPtr,
-              (r) => TcEventVariantExt.fromReader(r),
-            );
+            try {
+              return RecordReader.decodeList(
+                rawPtr,
+                (r) => TcEventVariantExt.fromReader(r),
+              );
+            } finally {
+              _nitroFree(rawPtr);
+            }
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -6110,6 +6212,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
               _nitroFree(rawPtr);
             }
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -6165,6 +6271,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
           }
         })(raw);
       },
+      onDrop: (raw) {
+        if (raw != null && raw != 0)
+          _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
+      },
       cleanup: () => calloc.free(_nitroErr),
       batch: _nitroBatch,
       methodName: 'nativeAsyncCounts',
@@ -6193,6 +6303,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             _nitroFree(ptr);
             return v;
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -6231,6 +6345,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
               _nitroFree(rawPtr);
             }
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -6271,6 +6389,12 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             }
           })(raw);
         },
+        onDrop: (raw) {
+          if (raw == null || raw == 0) return;
+          final ptr = Pointer<TcPointFfi>.fromAddress(raw as int);
+          ptr.ref.freeFields(_nitroFree);
+          _nitroFree(ptr);
+        },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
         methodName: 'nativeAsyncEchoPoint',
@@ -6308,6 +6432,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
               _nitroFree(rawPtr);
             }
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -6667,6 +6795,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             }
           })(raw);
         },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
+        },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
         methodName: 'nativeAsyncEchoOptionalConfig',
@@ -7019,13 +7151,13 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
     return NitroRuntime.openNativeAsync<DateTime>(
       call: (port) => _asyncDateTimePtr(
         _instanceId,
-        value.millisecondsSinceEpoch,
+        value.microsecondsSinceEpoch,
         _nitroErr,
         port,
       ),
       unpack: (raw) {
         NitroRuntime.throwIfOutParamError(_nitroErr, nativeFree: _nitroFree);
-        return ((raw) => DateTime.fromMillisecondsSinceEpoch(raw as int))(raw);
+        return ((raw) => DateTime.fromMicrosecondsSinceEpoch(raw as int))(raw);
       },
       cleanup: () => calloc.free(_nitroErr),
       batch: _nitroBatch,
@@ -7040,13 +7172,13 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
     return NitroRuntime.openNativeAsync<DateTime>(
       call: (port) => _nativeAsyncDateTimePtr(
         _instanceId,
-        value.millisecondsSinceEpoch,
+        value.microsecondsSinceEpoch,
         _nitroErr,
         port,
       ),
       unpack: (raw) {
         NitroRuntime.throwIfOutParamError(_nitroErr, nativeFree: _nitroFree);
-        return ((raw) => DateTime.fromMillisecondsSinceEpoch(raw as int))(raw);
+        return ((raw) => DateTime.fromMicrosecondsSinceEpoch(raw as int))(raw);
       },
       cleanup: () => calloc.free(_nitroErr),
       batch: _nitroBatch,
@@ -7521,6 +7653,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             }
           })(raw);
         },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
+        },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
         methodName: 'asyncDeepRecord',
@@ -7594,6 +7730,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             }
           })(raw);
         },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
+        },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
         methodName: 'asyncEchoEvent',
@@ -7630,6 +7770,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
             _nitroFree(_res);
           }
         })(raw);
+      },
+      onDrop: (raw) {
+        if (raw != null && raw != 0)
+          _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
       },
       cleanup: () => calloc.free(_nitroErr),
       batch: _nitroBatch,
@@ -7673,6 +7817,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
               _nitroFree(_res);
             }
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -7727,6 +7875,10 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
               _nitroFree(rawPtr);
             }
           })(raw);
+        },
+        onDrop: (raw) {
+          if (raw != null && raw != 0)
+            _nitroFree(Pointer<Uint8>.fromAddress(raw as int));
         },
         cleanup: () => calloc.free(_nitroErr),
         batch: _nitroBatch,
@@ -7856,7 +8008,13 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
         methodName: 'getStatusList',
       );
       if (res == nullptr) throw StateError('getStatusList returned null');
-      return RecordReader.decodeList(res, (r) => r.readInt().toTcStatus());
+      final List<TcStatus> decoded;
+      try {
+        decoded = RecordReader.decodeList(res, (r) => r.readInt().toTcStatus());
+      } finally {
+        _nitroFree(res);
+      }
+      return decoded;
     } finally {
       NitroRuntime.syncEnd(t0, 'getStatusList');
     }
@@ -7883,7 +8041,16 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
           methodName: 'echoStatusList',
         );
         if (res == nullptr) throw StateError('echoStatusList returned null');
-        return RecordReader.decodeList(res, (r) => r.readInt().toTcStatus());
+        final List<TcStatus> decoded;
+        try {
+          decoded = RecordReader.decodeList(
+            res,
+            (r) => r.readInt().toTcStatus(),
+          );
+        } finally {
+          _nitroFree(res);
+        }
+        return decoded;
       });
     } finally {
       NitroRuntime.syncEnd(t0, 'echoStatusList');
@@ -7902,10 +8069,16 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
         methodName: 'getEventList',
       );
       if (res == nullptr) throw StateError('getEventList returned null');
-      return RecordReader.decodeList(
-        res,
-        (r) => TcEventVariantExt.fromReader(r),
-      );
+      final List<TcEvent> decoded;
+      try {
+        decoded = RecordReader.decodeList(
+          res,
+          (r) => TcEventVariantExt.fromReader(r),
+        );
+      } finally {
+        _nitroFree(res);
+      }
+      return decoded;
     } finally {
       NitroRuntime.syncEnd(t0, 'getEventList');
     }
@@ -7928,10 +8101,16 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
           methodName: 'echoEventList',
         );
         if (res == nullptr) throw StateError('echoEventList returned null');
-        return RecordReader.decodeList(
-          res,
-          (r) => TcEventVariantExt.fromReader(r),
-        );
+        final List<TcEvent> decoded;
+        try {
+          decoded = RecordReader.decodeList(
+            res,
+            (r) => TcEventVariantExt.fromReader(r),
+          );
+        } finally {
+          _nitroFree(res);
+        }
+        return decoded;
       });
     } finally {
       NitroRuntime.syncEnd(t0, 'echoEventList');
@@ -9277,7 +9456,7 @@ class _NitroTypeCoverageImpl extends NitroTypeCoverage {
     checkDisposed();
     return NitroRuntime.openStream<DateTime>(
       register: (port) => _registerDateFramesPtr(_instanceId, port),
-      unpack: (message) => DateTime.fromMillisecondsSinceEpoch(message as int),
+      unpack: (message) => DateTime.fromMicrosecondsSinceEpoch(message as int),
       release: (port) => _releaseDateFramesPtr(port),
       backpressure: Backpressure.dropLatest,
       ack: _nitroAckPtr,
@@ -10248,7 +10427,7 @@ Future<TcConfig> runBgTransformInBackground(
     w.writeString(_k2);
     w.writeInt(_v2);
   });
-  w.writeInt(at.millisecondsSinceEpoch);
+  w.writeInt(at.microsecondsSinceEpoch);
   w.writeBlob(
     Uint8List.view(bytes.buffer, bytes.offsetInBytes, bytes.lengthInBytes),
   );
@@ -10296,7 +10475,7 @@ void nitroEntry_bgTransform(List<String> entryArgs) {
         for (var i = 0, n = r.readInt32(); i < n; i++)
           r.readString(): r.readInt(),
       };
-      final at = DateTime.fromMillisecondsSinceEpoch(r.readInt());
+      final at = DateTime.fromMicrosecondsSinceEpoch(r.readInt());
       final bytes = r.readBlob();
       final samples = Float64List.view(r.readBlob().buffer);
       final pair = (r.readInt(), r.readString());

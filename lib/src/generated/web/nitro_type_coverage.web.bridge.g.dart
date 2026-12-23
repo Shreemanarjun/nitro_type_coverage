@@ -1007,11 +1007,11 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
     try {
       final _res = _m.call('nitro_type_coverage_echo_date_time', [
         _instanceIdJs,
-        jsI64(value.millisecondsSinceEpoch),
+        jsI64(value.microsecondsSinceEpoch),
         _errPtrJs,
       ]);
       NitroRuntime.throwIfOutParamError(_err);
-      return DateTime.fromMillisecondsSinceEpoch(dartI64(_res));
+      return DateTime.fromMicrosecondsSinceEpoch(dartI64(_res));
     } finally {
       NitroRuntime.syncEnd(t0, 'echoDateTime');
     }
@@ -1027,9 +1027,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
           _instanceIdJs,
           arena
               .copyIn(
-                const NitroIntWireCodec().encodeBytes(
-                  value?.millisecondsSinceEpoch,
-                ),
+                const NitroIntWireCodec().encode(value?.microsecondsSinceEpoch),
               )
               .toJS,
           _errPtrJs,
@@ -1038,8 +1036,8 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
         final _p = dartI64(_res);
         if (_p == 0) return null;
         final _bytes = _m.readBytes(_p, 9);
-        final _ms = const NitroIntWireCodec().decodeBytes(_bytes);
-        return _ms != null ? DateTime.fromMillisecondsSinceEpoch(_ms) : null;
+        final _ms = const NitroIntWireCodec().decode(_bytes);
+        return _ms != null ? DateTime.fromMicrosecondsSinceEpoch(_ms) : null;
       });
     } finally {
       NitroRuntime.syncEnd(t0, 'echoNullableDateTime');
@@ -1054,14 +1052,14 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       return withWasmArena(_m, (arena) {
         final _res = _m.call('nitro_type_coverage_echo_nullable_int', [
           _instanceIdJs,
-          arena.copyIn(const NitroIntWireCodec().encodeBytes(value)).toJS,
+          arena.copyIn(const NitroIntWireCodec().encode(value)).toJS,
           _errPtrJs,
         ]);
         NitroRuntime.throwIfOutParamError(_err);
         final _p = dartI64(_res);
         if (_p == 0) return null;
         final _bytes = _m.readBytes(_p, 9);
-        return const NitroIntWireCodec().decodeBytes(_bytes);
+        return const NitroIntWireCodec().decode(_bytes);
       });
     } finally {
       NitroRuntime.syncEnd(t0, 'echoNullableInt');
@@ -1076,14 +1074,14 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       return withWasmArena(_m, (arena) {
         final _res = _m.call('nitro_type_coverage_echo_nullable_double', [
           _instanceIdJs,
-          arena.copyIn(const NitroDoubleWireCodec().encodeBytes(value)).toJS,
+          arena.copyIn(const NitroDoubleWireCodec().encode(value)).toJS,
           _errPtrJs,
         ]);
         NitroRuntime.throwIfOutParamError(_err);
         final _p = dartI64(_res);
         if (_p == 0) return null;
         final _bytes = _m.readBytes(_p, 9);
-        return const NitroDoubleWireCodec().decodeBytes(_bytes);
+        return const NitroDoubleWireCodec().decode(_bytes);
       });
     } finally {
       NitroRuntime.syncEnd(t0, 'echoNullableDouble');
@@ -1098,14 +1096,14 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       return withWasmArena(_m, (arena) {
         final _res = _m.call('nitro_type_coverage_echo_nullable_bool', [
           _instanceIdJs,
-          arena.copyIn(const NitroBoolWireCodec().encodeBytes(value)).toJS,
+          arena.copyIn(const NitroBoolWireCodec().encode(value)).toJS,
           _errPtrJs,
         ]);
         NitroRuntime.throwIfOutParamError(_err);
         final _p = dartI64(_res);
         if (_p == 0) return null;
         final _bytes = _m.readBytes(_p, 2);
-        return const NitroBoolWireCodec().decodeBytes(_bytes);
+        return const NitroBoolWireCodec().decode(_bytes);
       });
     } finally {
       NitroRuntime.syncEnd(t0, 'echoNullableBool');
@@ -1702,14 +1700,14 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
         return withWasmArena(_m, (arena) {
           final _res = _m.call('nitro_type_coverage_async_nullable_int', [
             _instanceIdJs,
-            arena.copyIn(const NitroIntWireCodec().encodeBytes(value)).toJS,
+            arena.copyIn(const NitroIntWireCodec().encode(value)).toJS,
           ]);
           _checkLegacyError();
           final _p = dartI64(_res);
           if (_p == 0) return null;
           final _bytes = _m.readBytes(_p, 9);
           _m.nitroFree(_p);
-          return const NitroIntWireCodec().decodeBytes(_bytes);
+          return const NitroIntWireCodec().decode(_bytes);
         });
       },
       const [],
@@ -1725,14 +1723,14 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
         return withWasmArena(_m, (arena) {
           final _res = _m.call('nitro_type_coverage_async_nullable_double', [
             _instanceIdJs,
-            arena.copyIn(const NitroDoubleWireCodec().encodeBytes(value)).toJS,
+            arena.copyIn(const NitroDoubleWireCodec().encode(value)).toJS,
           ]);
           _checkLegacyError();
           final _p = dartI64(_res);
           if (_p == 0) return null;
           final _bytes = _m.readBytes(_p, 9);
           _m.nitroFree(_p);
-          return const NitroDoubleWireCodec().decodeBytes(_bytes);
+          return const NitroDoubleWireCodec().decode(_bytes);
         });
       },
       const [],
@@ -1748,14 +1746,14 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
         return withWasmArena(_m, (arena) {
           final _res = _m.call('nitro_type_coverage_async_nullable_bool', [
             _instanceIdJs,
-            arena.copyIn(const NitroBoolWireCodec().encodeBytes(value)).toJS,
+            arena.copyIn(const NitroBoolWireCodec().encode(value)).toJS,
           ]);
           _checkLegacyError();
           final _p = dartI64(_res);
           if (_p == 0) return null;
           final _bytes = _m.readBytes(_p, 2);
           _m.nitroFree(_p);
-          return const NitroBoolWireCodec().decodeBytes(_bytes);
+          return const NitroBoolWireCodec().decode(_bytes);
         });
       },
       const [],
@@ -2750,7 +2748,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       call: (dartPort) =>
           _m.call('nitro_type_coverage_native_async_nullable_int', [
             _instanceIdJs,
-            arena.copyIn(const NitroIntWireCodec().encodeBytes(value)).toJS,
+            arena.copyIn(const NitroIntWireCodec().encode(value)).toJS,
             _slot.ptr.toJS,
             jsI64(dartPort),
           ]),
@@ -2760,7 +2758,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
         final _ptr = (raw as num).toInt();
         final _bytes = _m.readBytes(_ptr, 9);
         _m.nitroFree(_ptr);
-        return const NitroIntWireCodec().decodeBytes(_bytes);
+        return const NitroIntWireCodec().decode(_bytes);
       },
       cleanup: () {
         _slot.free();
@@ -2779,7 +2777,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       call: (dartPort) =>
           _m.call('nitro_type_coverage_native_async_nullable_double', [
             _instanceIdJs,
-            arena.copyIn(const NitroDoubleWireCodec().encodeBytes(value)).toJS,
+            arena.copyIn(const NitroDoubleWireCodec().encode(value)).toJS,
             _slot.ptr.toJS,
             jsI64(dartPort),
           ]),
@@ -2789,7 +2787,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
         final _ptr = (raw as num).toInt();
         final _bytes = _m.readBytes(_ptr, 9);
         _m.nitroFree(_ptr);
-        return const NitroDoubleWireCodec().decodeBytes(_bytes);
+        return const NitroDoubleWireCodec().decode(_bytes);
       },
       cleanup: () {
         _slot.free();
@@ -2808,7 +2806,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       call: (dartPort) =>
           _m.call('nitro_type_coverage_native_async_nullable_bool', [
             _instanceIdJs,
-            arena.copyIn(const NitroBoolWireCodec().encodeBytes(value)).toJS,
+            arena.copyIn(const NitroBoolWireCodec().encode(value)).toJS,
             _slot.ptr.toJS,
             jsI64(dartPort),
           ]),
@@ -2818,7 +2816,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
         final _ptr = (raw as num).toInt();
         final _bytes = _m.readBytes(_ptr, 2);
         _m.nitroFree(_ptr);
-        return const NitroBoolWireCodec().decodeBytes(_bytes);
+        return const NitroBoolWireCodec().decode(_bytes);
       },
       cleanup: () {
         _slot.free();
@@ -3259,7 +3257,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       call: (dartPort) =>
           _m.call('nitro_type_coverage_native_async_nullable_uint64', [
             _instanceIdJs,
-            arena.copyIn(const NitroIntWireCodec().encodeBytes(value)).toJS,
+            arena.copyIn(const NitroIntWireCodec().encode(value)).toJS,
             _slot.ptr.toJS,
             jsI64(dartPort),
           ]),
@@ -3269,7 +3267,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
         final _ptr = (raw as num).toInt();
         final _bytes = _m.readBytes(_ptr, 9);
         _m.nitroFree(_ptr);
-        return const NitroIntWireCodec().decodeBytes(_bytes);
+        return const NitroIntWireCodec().decode(_bytes);
       },
       cleanup: () {
         _slot.free();
@@ -4093,10 +4091,10 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       () {
         final _res = _m.call('nitro_type_coverage_async_date_time', [
           _instanceIdJs,
-          jsI64(value.millisecondsSinceEpoch),
+          jsI64(value.microsecondsSinceEpoch),
         ]);
         _checkLegacyError();
-        return DateTime.fromMillisecondsSinceEpoch(dartI64(_res));
+        return DateTime.fromMicrosecondsSinceEpoch(dartI64(_res));
       },
       const [],
       methodName: 'asyncDateTime',
@@ -4111,13 +4109,13 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       call: (dartPort) =>
           _m.call('nitro_type_coverage_native_async_date_time', [
             _instanceIdJs,
-            jsI64(value.millisecondsSinceEpoch),
+            jsI64(value.microsecondsSinceEpoch),
             _slot.ptr.toJS,
             jsI64(dartPort),
           ]),
       unpack: (raw) {
         _slot.throwIfError();
-        return DateTime.fromMillisecondsSinceEpoch((raw as num).toInt());
+        return DateTime.fromMicrosecondsSinceEpoch((raw as num).toInt());
       },
       cleanup: _slot.free,
       methodName: 'nativeAsyncDateTime',
@@ -4241,7 +4239,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
     return withWasmArena(_m, (arena) {
       final _res = _m.call('nitro_type_coverage_opt_inc_fast', [
         _instanceIdJs,
-        arena.copyIn(const NitroIntWireCodec().encodeBytes(v)).toJS,
+        arena.copyIn(const NitroIntWireCodec().encode(v)).toJS,
         _errPtrJs,
       ]);
       assert(() {
@@ -4251,7 +4249,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       final _p = dartI64(_res);
       if (_p == 0) return null;
       final _bytes = _m.readBytes(_p, 9);
-      return const NitroIntWireCodec().decodeBytes(_bytes);
+      return const NitroIntWireCodec().decode(_bytes);
     });
   }
 
@@ -5012,14 +5010,14 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       return withWasmArena(_m, (arena) {
         final _res = _m.call('nitro_type_coverage_echo_nullable_uint64', [
           _instanceIdJs,
-          arena.copyIn(const NitroIntWireCodec().encodeBytes(value)).toJS,
+          arena.copyIn(const NitroIntWireCodec().encode(value)).toJS,
           _errPtrJs,
         ]);
         NitroRuntime.throwIfOutParamError(_err);
         final _p = dartI64(_res);
         if (_p == 0) return null;
         final _bytes = _m.readBytes(_p, 9);
-        return const NitroIntWireCodec().decodeBytes(_bytes);
+        return const NitroIntWireCodec().decode(_bytes);
       });
     } finally {
       NitroRuntime.syncEnd(t0, 'echoNullableUint64');
@@ -5187,14 +5185,14 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       return withWasmArena(_m, (arena) {
         final _res = _m.call('nitro_type_coverage_echo_nullable_int32', [
           _instanceIdJs,
-          arena.copyIn(const NitroIntWireCodec().encodeBytes(value)).toJS,
+          arena.copyIn(const NitroIntWireCodec().encode(value)).toJS,
           _errPtrJs,
         ]);
         NitroRuntime.throwIfOutParamError(_err);
         final _p = dartI64(_res);
         if (_p == 0) return null;
         final _bytes = _m.readBytes(_p, 9);
-        return const NitroIntWireCodec().decodeBytes(_bytes);
+        return const NitroIntWireCodec().decode(_bytes);
       });
     } finally {
       NitroRuntime.syncEnd(t0, 'echoNullableInt32');
@@ -5209,14 +5207,14 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       return withWasmArena(_m, (arena) {
         final _res = _m.call('nitro_type_coverage_echo_nullable_float', [
           _instanceIdJs,
-          arena.copyIn(const NitroDoubleWireCodec().encodeBytes(value)).toJS,
+          arena.copyIn(const NitroDoubleWireCodec().encode(value)).toJS,
           _errPtrJs,
         ]);
         NitroRuntime.throwIfOutParamError(_err);
         final _p = dartI64(_res);
         if (_p == 0) return null;
         final _bytes = _m.readBytes(_p, 9);
-        return const NitroDoubleWireCodec().decodeBytes(_bytes);
+        return const NitroDoubleWireCodec().decode(_bytes);
       });
     } finally {
       NitroRuntime.syncEnd(t0, 'echoNullableFloat');
@@ -5551,7 +5549,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       final _p = dartI64(_res);
       if (_p == 0) return null;
       final _bytes = _m.readBytes(_p, 9);
-      return const NitroDoubleWireCodec().decodeBytes(_bytes);
+      return const NitroDoubleWireCodec().decode(_bytes);
     } finally {
       NitroRuntime.syncEnd(t0, 'nullableRate');
     }
@@ -5565,7 +5563,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       return withWasmArena(_m, (arena) {
         _m.call('nitro_type_coverage_set_nullable_rate', [
           _instanceIdJs,
-          arena.copyIn(const NitroDoubleWireCodec().encodeBytes(value)).toJS,
+          arena.copyIn(const NitroDoubleWireCodec().encode(value)).toJS,
           _errPtrJs,
         ]);
         NitroRuntime.throwIfOutParamError(_err);
@@ -5652,7 +5650,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       final _p = dartI64(_res);
       if (_p == 0) return null;
       final _bytes = _m.readBytes(_p, 9);
-      return const NitroIntWireCodec().decodeBytes(_bytes);
+      return const NitroIntWireCodec().decode(_bytes);
     } finally {
       NitroRuntime.syncEnd(t0, 'nullableCounter');
     }
@@ -5666,7 +5664,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       return withWasmArena(_m, (arena) {
         _m.call('nitro_type_coverage_set_nullable_counter', [
           _instanceIdJs,
-          arena.copyIn(const NitroIntWireCodec().encodeBytes(value)).toJS,
+          arena.copyIn(const NitroIntWireCodec().encode(value)).toJS,
           _errPtrJs,
         ]);
         NitroRuntime.throwIfOutParamError(_err);
@@ -5689,7 +5687,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       final _p = dartI64(_res);
       if (_p == 0) return null;
       final _bytes = _m.readBytes(_p, 2);
-      return const NitroBoolWireCodec().decodeBytes(_bytes);
+      return const NitroBoolWireCodec().decode(_bytes);
     } finally {
       NitroRuntime.syncEnd(t0, 'optionalFlag');
     }
@@ -5703,7 +5701,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
       return withWasmArena(_m, (arena) {
         _m.call('nitro_type_coverage_set_optional_flag', [
           _instanceIdJs,
-          arena.copyIn(const NitroBoolWireCodec().encodeBytes(value)).toJS,
+          arena.copyIn(const NitroBoolWireCodec().encode(value)).toJS,
           _errPtrJs,
         ]);
         NitroRuntime.throwIfOutParamError(_err);
@@ -6555,7 +6553,7 @@ final class _NitroTypeCoverageWebImpl extends NitroTypeCoverage {
         [_instanceIdJs, jsI64(port)],
       ),
       unpack: (message) =>
-          DateTime.fromMillisecondsSinceEpoch((message as num).toInt()),
+          DateTime.fromMicrosecondsSinceEpoch((message as num).toInt()),
       release: (port) => _m.call(
         'nitro_type_coverage_release_date_frames_stream',
         [jsI64(port)],
