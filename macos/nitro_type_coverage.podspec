@@ -26,7 +26,6 @@ A new Flutter FFI plugin project.
   # see https://developer.apple.com/documentation/bundleresources/privacy_manifest_files
   # s.resource_bundles = {'nitro_type_coverage_privacy' => ['nitro_type_coverage/Sources/nitro_type_coverage/PrivacyInfo.xcprivacy']}
 
-  s.dependency 'FlutterMacOS'
 
   s.platform = :osx, '10.15'
   s.pod_target_xcconfig = {

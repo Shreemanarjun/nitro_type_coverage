@@ -6,27 +6,49 @@
 //
 // The generated header is the contract: every pure virtual must be
 // implemented in ALL THREE copies.
+@TestOn('vm')
+library;
+
 import 'dart:io';
 
 import 'package:test/test.dart';
 
-final _pureVirtual = RegExp(r'^\s*virtual\s+.*?\b(\w+)\s*\([^;]*\)\s*=\s*0\s*;', multiLine: true);
-final _override = RegExp(r'^\s*[\w:<>&,\s\*]+?\b(\w+)\s*\([^;{]*\)\s*(?:const\s+)?override\b', multiLine: true);
+final _pureVirtual = RegExp(
+  r'^\s*virtual\s+.*?\b(\w+)\s*\([^;]*\)\s*=\s*0\s*;',
+  multiLine: true,
+);
+final _override = RegExp(
+  r'^\s*[\w:<>&,\s\*]+?\b(\w+)\s*\([^;{]*\)\s*(?:const\s+)?override\b',
+  multiLine: true,
+);
 
-Set<String> _names(RegExp re, String path) =>
-    re.allMatches(File(path).readAsStringSync()).map((m) => m.group(1)!).toSet();
+Set<String> _names(RegExp re, String path) => re
+    .allMatches(File(path).readAsStringSync())
+    .map((m) => m.group(1)!)
+    .toSet();
 
 void main() {
   test('every pure virtual is implemented in all four C++ copies', () {
-    final required = _names(_pureVirtual, 'lib/src/generated/cpp/nitro_type_coverage.native.g.h');
-    expect(required, isNotEmpty, reason: 'no pure virtuals parsed — the regex or header path is wrong');
+    final required = _names(
+      _pureVirtual,
+      'lib/src/generated/cpp/nitro_type_coverage.native.g.h',
+    );
+    expect(
+      required,
+      isNotEmpty,
+      reason: 'no pure virtuals parsed — the regex or header path is wrong',
+    );
 
     for (final impl in ['src', 'linux/src', 'windows/src', 'web/src']) {
-      final implemented = _names(_override, '$impl/HybridNitroTypeCoverage.cpp');
+      final implemented = _names(
+        _override,
+        '$impl/HybridNitroTypeCoverage.cpp',
+      );
       expect(
         required.difference(implemented),
         isEmpty,
-        reason: '$impl/HybridNitroTypeCoverage.cpp is missing spec methods — desktop builds will fail to instantiate the impl',
+        reason:
+            '$impl/HybridNitroTypeCoverage.cpp is missing spec methods — desktop builds will fail to instantiate the impl',
       );
     }
   });

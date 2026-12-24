@@ -7,7 +7,13 @@ import NitroTypeCoverageCpp // Dart_CObject / Dart_PostCObject_DL (SPM C++ modul
 /// Complete echo implementation of HybridNitroTypeCoverageProtocol.
 /// Every method returns exactly what it receives.
 /// Used to verify the Nitro bridge correctly serialises/deserialises every type.
-public class NitroTypeCoverageImpl: NSObject, HybridNitroTypeCoverageProtocol {
+@objc(NitroTypeCoverageModuleImpl)
+public class NitroTypeCoverageModuleImpl: NSObject, HybridNitroTypeCoverageProtocol, NitroTypeCoverageImplementationProvider {
+
+    /// The bridge finds this provider on first use; no Flutter plugin class is needed.
+    public static func registerNitroTypeCoverageImplementation() {
+        NitroTypeCoverageRegistry.register(NitroTypeCoverageModuleImpl())
+    }
 
     // ── Streams ───────────────────────────────────────────────────────────────
     private let _intStreamSubject = PassthroughSubject<Int64, Never>()
@@ -800,9 +806,15 @@ public class NitroTypeCoverageImpl: NSObject, HybridNitroTypeCoverageProtocol {
 }
 
 // §87: the second module (Swift on iOS), on the shared types.
-public class TcSecondModuleImpl: HybridTcSecondProtocol {
+@objc(TcSecondModuleImpl)
+public class TcSecondModuleImpl: NSObject, HybridTcSecondProtocol, TcSecondImplementationProvider {
     private let _vecs = PassthroughSubject<TcSharedVec, Never>()
-    public init() {}
+
+    public static func registerTcSecondImplementation() {
+        TcSecondRegistry.register(TcSecondModuleImpl())
+    }
+
+    public override init() { super.init() }
     public func addVec(a: TcSharedVec, b: TcSharedVec) -> TcSharedVec { TcSharedVec(x: a.x + b.x, y: a.y + b.y) }
     public func nextKind(kind: TcSharedKind) -> TcSharedKind { TcSharedKind(rawValue: (kind.rawValue + 1) % 3)! }
     public func bumpTag(tag: TcSharedTag) -> TcSharedTag { TcSharedTag(name: tag.name, weight: tag.weight + 1, codes: tag.codes.reversed()) }

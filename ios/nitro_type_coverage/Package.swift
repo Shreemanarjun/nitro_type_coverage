@@ -7,13 +7,15 @@ let package = Package(
     products: [
         .library(name: "nitro-type-coverage", targets: ["nitro_type_coverage"]),
     ],
-    dependencies: [
-        .package(name: "FlutterFramework", path: "../FlutterFramework"),
-    ],
-    targets: [
+  dependencies: [
+    .package(name: "FlutterFramework", path: "../FlutterFramework"),
+  ],
+  targets: [
       .target(
         name: "TcSecondCpp",
-        dependencies: ["NitroTypeCoverageCpp"],
+        dependencies: [
+          "NitroTypeCoverageCpp",
+        ],
         path: "Sources/TcSecondCpp",
         publicHeadersPath: "include",
         cxxSettings: [
@@ -39,7 +41,6 @@ let package = Package(
             dependencies: [
               "TcSecondCpp",
                 "NitroTypeCoverageCpp",
-                .product(name: "FlutterFramework", package: "FlutterFramework"),
             ],
             path: "Sources/NitroTypeCoverage"
         ),
