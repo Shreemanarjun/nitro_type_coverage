@@ -7,9 +7,6 @@ let package = Package(
     products: [
         .library(name: "nitro-type-coverage", targets: ["nitro_type_coverage"]),
     ],
-  dependencies: [
-    .package(name: "FlutterFramework", path: "../FlutterFramework"),
-  ],
   targets: [
       .target(
         name: "TcSecondCpp",
