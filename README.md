@@ -30,7 +30,7 @@ dependencies:
   dartnative: ^1.0.0
   dartnative_ios: ^1.0.0
   dartnative_android: ^1.0.0
-  nitro: ^1.0.0
+  nitro: ^1.1.0
   nitro_type_coverage: ^0.0.1
 ```
 
@@ -58,7 +58,7 @@ DartNative limitations for this package:
 
 ## Nitro 1.0.0 changes
 
-All constraints target `nitro`, `nitro_generator`, `nitro_annotations`, and `nitrogen_cli` 1.0.0.
+All constraints target `nitro`, `nitro_generator`, `nitro_annotations`, and `nitrogen_cli` 1.1.0.
 
 - `DateTime` crosses the bridge as `int64_t` microseconds since the Unix epoch on every path: sync, `@nitroAsync`, `@nitroNativeAsync`, callbacks, streams, struct fields, native, and web.
 - Generated C and C++ identifiers are module-scoped, and generated headers are safe to include after Foundation or UIKit imports. Hand-written C++ and Swift code uses the scoped names and regenerated signatures.

@@ -1,5 +1,6 @@
 // swift-tools-version: 5.9
 import PackageDescription
+// No FlutterFramework dependency: the core also runs under DartNative.
 
 let package = Package(
     name: "nitro_type_coverage",

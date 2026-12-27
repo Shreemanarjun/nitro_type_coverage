@@ -20,14 +20,14 @@ environment:
 # Pure Dart: no Flutter SDK dependency, so the core runs under DartNative or
 # any Dart host.
 dependencies:
-  nitro: ^1.0.0
+  nitro: ^1.1.0
 
 dev_dependencies:
   test: ^1.25.8
   stream_channel: ^2.1.2
   lints: ^6.0.0
   build_runner: ^2.4.0
-  nitro_generator: ^1.0.0
+  nitro_generator: ^1.1.0
 
 flutter:
   assets:
