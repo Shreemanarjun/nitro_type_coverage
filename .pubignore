@@ -1,0 +1,7 @@
+.dart_skills/
+.gitignore
+android/.gitignore
+example/.gitignore
+example/android/.gitignore
+example/ios/.gitignore
+example/macos/.gitignore

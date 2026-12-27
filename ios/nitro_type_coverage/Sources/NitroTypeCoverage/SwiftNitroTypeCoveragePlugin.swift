@@ -1,1 +1,0 @@
-../../../Classes/SwiftNitroTypeCoveragePlugin.swift

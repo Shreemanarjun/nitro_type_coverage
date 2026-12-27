@@ -141,6 +141,11 @@ public:
         throw std::runtime_error("Not implemented: echoRichStruct");
     }
 
+    TcPayloadBag echoPayloadBag(const TcPayloadBag& value) override {
+        // TODO: implement echoPayloadBag
+        throw std::runtime_error("Not implemented: echoPayloadBag");
+    }
+
     NitroCppBuffer echoConfig(NitroCppBuffer value) override {
         // TODO: implement echoConfig
         throw std::runtime_error("Not implemented: echoConfig");
@@ -1222,6 +1227,46 @@ public:
         throw std::runtime_error("Not implemented: configureNullableBoolStream");
     }
 
+    void configureIntMapStream(int64_t from, int64_t count) override {
+        // TODO: implement configureIntMapStream
+        throw std::runtime_error("Not implemented: configureIntMapStream");
+    }
+
+    void configureNullableIntMapStream(int64_t from, int64_t count) override {
+        // TODO: implement configureNullableIntMapStream
+        throw std::runtime_error("Not implemented: configureNullableIntMapStream");
+    }
+
+    void configureAnyMapStream(int64_t count) override {
+        // TODO: implement configureAnyMapStream
+        throw std::runtime_error("Not implemented: configureAnyMapStream");
+    }
+
+    void configureNullableAnyMapStream(int64_t count) override {
+        // TODO: implement configureNullableAnyMapStream
+        throw std::runtime_error("Not implemented: configureNullableAnyMapStream");
+    }
+
+    void configureAnyNativeObjectStream(int64_t from, int64_t count) override {
+        // TODO: implement configureAnyNativeObjectStream
+        throw std::runtime_error("Not implemented: configureAnyNativeObjectStream");
+    }
+
+    void configureNullableAnyNativeObjectStream(int64_t from, int64_t count) override {
+        // TODO: implement configureNullableAnyNativeObjectStream
+        throw std::runtime_error("Not implemented: configureNullableAnyNativeObjectStream");
+    }
+
+    void configureNullablePointStream(int64_t from, int64_t count) override {
+        // TODO: implement configureNullablePointStream
+        throw std::runtime_error("Not implemented: configureNullablePointStream");
+    }
+
+    void configureRichStructStream(int64_t from, int64_t count) override {
+        // TODO: implement configureRichStructStream
+        throw std::runtime_error("Not implemented: configureRichStructStream");
+    }
+
     int64_t get_fastLevel() const override {
         // TODO: implement fastLevel
         throw std::runtime_error("Not implemented: fastLevel");
@@ -1400,6 +1445,14 @@ public:
     //   std::thread([this]{ emit_nullableIntStream(/* std::optional<int64_t> value */); }).detach();
     //   std::thread([this]{ emit_nullableDoubleStream(/* std::optional<double> value */); }).detach();
     //   std::thread([this]{ emit_nullableBoolStream(/* std::optional<bool> value */); }).detach();
+    //   std::thread([this]{ emit_intMapStream(/* NitroCppBuffer value */); }).detach();
+    //   std::thread([this]{ emit_nullableIntMapStream(/* NitroCppBuffer value */); }).detach();
+    //   std::thread([this]{ emit_anyMapStream(/* NitroCppBuffer value */); }).detach();
+    //   std::thread([this]{ emit_nullableAnyMapStream(/* NitroCppBuffer value */); }).detach();
+    //   std::thread([this]{ emit_anyNativeObjectStream(/* int64_t value */); }).detach();
+    //   std::thread([this]{ emit_nullableAnyNativeObjectStream(/* std::optional<int64_t> value */); }).detach();
+    //   std::thread([this]{ emit_nullablePointStream(/* std::optional<TcPoint> value */); }).detach();
+    //   std::thread([this]{ emit_richStructStream(/* TcRichStruct value */); }).detach();
     //   std::thread([this]{ emit_bytesFrames(/* NitroCppBuffer value */); }).detach();
     //   std::thread([this]{ emit_floatFrames(/* NitroCppBuffer value */); }).detach();
     //   std::thread([this]{ emit_dateFrames(/* int64_t value */); }).detach();

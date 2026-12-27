@@ -21,6 +21,7 @@ import nitro.nitro_type_coverage_module.TcPacket
 import nitro.nitro_type_coverage_module.TcEvent
 import nitro.nitro_type_coverage_module.TcPoint
 import nitro.nitro_type_coverage_module.TcRichStruct
+import nitro.nitro_type_coverage_module.TcPayloadBag
 import nitro.nitro_type_coverage_module.TcOptScalars
 import nitro.nitro_type_coverage_module.TcStatus
 import nitro.nitro_type_coverage_module.TcPriority
@@ -81,6 +82,7 @@ class NitroTypeCoverageImpl : HybridNitroTypeCoverageSpec {
     // ── Struct ────────────────────────────────────────────────────────────────
     override fun echoPoint(value: TcPoint): TcPoint = value
     override fun echoRichStruct(value: TcRichStruct): TcRichStruct = value
+    override fun echoPayloadBag(value: TcPayloadBag): TcPayloadBag = value
 
     // ── @HybridRecord ─────────────────────────────────────────────────────────
     override fun echoConfig(value: TcConfig): TcConfig = value
@@ -417,7 +419,7 @@ class NitroTypeCoverageImpl : HybridNitroTypeCoverageSpec {
         for (i in 0 until count) {
             _bytesFramesCh.trySend(ByteArray((i % 5).toInt()) { i.toByte() })
             _floatFramesCh.trySend(floatArrayOf(i.toFloat(), i.toFloat() + 0.5f))
-            _dateFramesCh.trySend(i * 1000)
+            _dateFramesCh.trySend(i * 1000000)
         }
     }
     // JNI has no unsigned arrays: the bits arrive in signed arrays.
@@ -749,6 +751,103 @@ class NitroTypeCoverageImpl : HybridNitroTypeCoverageSpec {
                 _coalLock.unlock()
             }
             nativeCoalescePost(port, batch)
+        }
+    }
+
+    // ── §89: Map / NitroAnyMap / AnyNativeObject / nullable+rich struct streams
+    private val _intMapStream = MutableSharedFlow<Map<String, Long>>(extraBufferCapacity = 64)
+    override val intMapStream: Flow<Map<String, Long>> = _intMapStream
+    override fun configureIntMapStream(from: Long, count: Long) {
+        CoroutineScope(Dispatchers.Default).launch {
+            for (i in 0 until count) {
+                val v = from + i
+                _intMapStream.emit(mapOf("from" to v, "double" to v * 2))
+            }
+        }
+    }
+
+    private val _nullableIntMapStream = MutableSharedFlow<Map<String, Long>?>(extraBufferCapacity = 64)
+    override val nullableIntMapStream: Flow<Map<String, Long>?> = _nullableIntMapStream
+    override fun configureNullableIntMapStream(from: Long, count: Long) {
+        CoroutineScope(Dispatchers.Default).launch {
+            for (i in 0 until count) {
+                val v = from + i
+                _nullableIntMapStream.emit(if (i % 2L == 0L) null else mapOf("from" to v))
+            }
+        }
+    }
+
+    private val _anyMapStream = MutableSharedFlow<Map<String, Any?>>(extraBufferCapacity = 64)
+    override val anyMapStream: Flow<Map<String, Any?>> = _anyMapStream
+    override fun configureAnyMapStream(count: Long) {
+        CoroutineScope(Dispatchers.Default).launch {
+            for (i in 0 until count) {
+                _anyMapStream.emit(
+                    mapOf("count" to i, "label" to "item$i", "ok" to (i % 2L == 0L)),
+                )
+            }
+        }
+    }
+
+    private val _nullableAnyMapStream = MutableSharedFlow<Map<String, Any?>?>(extraBufferCapacity = 64)
+    override val nullableAnyMapStream: Flow<Map<String, Any?>?> = _nullableAnyMapStream
+    override fun configureNullableAnyMapStream(count: Long) {
+        CoroutineScope(Dispatchers.Default).launch {
+            for (i in 0 until count) {
+                _nullableAnyMapStream.emit(if (i % 2L == 0L) null else mapOf("count" to i))
+            }
+        }
+    }
+
+    private val _anyNativeObjectStream = MutableSharedFlow<Long>(extraBufferCapacity = 64)
+    override val anyNativeObjectStream: Flow<Long> = _anyNativeObjectStream
+    override fun configureAnyNativeObjectStream(from: Long, count: Long) {
+        CoroutineScope(Dispatchers.Default).launch {
+            for (i in 0 until count) { _anyNativeObjectStream.emit(from + i) }
+        }
+    }
+
+    private val _nullableAnyNativeObjectStream = MutableSharedFlow<Long?>(extraBufferCapacity = 64)
+    override val nullableAnyNativeObjectStream: Flow<Long?> = _nullableAnyNativeObjectStream
+    override fun configureNullableAnyNativeObjectStream(from: Long, count: Long) {
+        CoroutineScope(Dispatchers.Default).launch {
+            for (i in 0 until count) {
+                _nullableAnyNativeObjectStream.emit(if (i % 2L == 0L) null else from + i)
+            }
+        }
+    }
+
+    private val _nullablePointStream = MutableSharedFlow<TcPoint?>(extraBufferCapacity = 64)
+    override val nullablePointStream: Flow<TcPoint?> = _nullablePointStream
+    override fun configureNullablePointStream(from: Long, count: Long) {
+        CoroutineScope(Dispatchers.Default).launch {
+            for (i in 0 until count) {
+                val v = from + i
+                _nullablePointStream.emit(
+                    if (i % 2L == 0L) null
+                    else TcPoint(x = v.toDouble(), y = v.toDouble() * 0.5, z = 0.0),
+                )
+            }
+        }
+    }
+
+    private val _richStructStream = MutableSharedFlow<TcRichStruct>(extraBufferCapacity = 64)
+    override val richStructStream: Flow<TcRichStruct> = _richStructStream
+    override fun configureRichStructStream(from: Long, count: Long) {
+        CoroutineScope(Dispatchers.Default).launch {
+            for (i in 0 until count) {
+                val v = from + i
+                _richStructStream.emit(
+                    TcRichStruct(
+                        label = "rich-$v",
+                        bytes = byteArrayOf(v.toByte(), (v + 1).toByte()),
+                        origin = TcPoint(x = v.toDouble(), y = v.toDouble() * 0.5, z = 0.0),
+                        status = 0L,
+                        ok = v % 2L == 0L,
+                        count = v,
+                    ),
+                )
+            }
         }
     }
 

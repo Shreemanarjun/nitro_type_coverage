@@ -7,7 +7,13 @@ import NitroTypeCoverageCpp // Dart_CObject / Dart_PostCObject_DL (SPM C++ modul
 /// Complete echo implementation of HybridNitroTypeCoverageProtocol.
 /// Every method returns exactly what it receives.
 /// Used to verify the Nitro bridge correctly serialises/deserialises every type.
-public class NitroTypeCoverageImpl: NSObject, HybridNitroTypeCoverageProtocol {
+@objc(NitroTypeCoverageModuleImpl)
+public class NitroTypeCoverageModuleImpl: NSObject, HybridNitroTypeCoverageProtocol, NitroTypeCoverageImplementationProvider {
+
+    /// The bridge finds this provider on first use; no Flutter plugin class is needed.
+    public static func registerNitroTypeCoverageImplementation() {
+        NitroTypeCoverageRegistry.register(NitroTypeCoverageModuleImpl())
+    }
 
     // ── Streams ───────────────────────────────────────────────────────────────
     private let _intStreamSubject = PassthroughSubject<Int64, Never>()
@@ -60,6 +66,7 @@ public class NitroTypeCoverageImpl: NSObject, HybridNitroTypeCoverageProtocol {
     // ── Struct ────────────────────────────────────────────────────────────────
     public func echoPoint(value: TcPoint) -> TcPoint { value }
     public func echoRichStruct(value: TcRichStruct) -> TcRichStruct { value }
+    public func echoPayloadBag(value: TcPayloadBag) -> TcPayloadBag { value }
 
     // ── @HybridRecord ─────────────────────────────────────────────────────────
     public func echoConfig(value: TcConfig) -> TcConfig { value }
@@ -623,6 +630,101 @@ public class NitroTypeCoverageImpl: NSObject, HybridNitroTypeCoverageProtocol {
         }
     }
 
+    // ── §89: Map / NitroAnyMap / AnyNativeObject / nullable+rich struct streams
+    private let _intMapStreamSubject = PassthroughSubject<[String: Int64], Never>()
+    public var intMapStream: AnyPublisher<[String: Int64], Never> { _intMapStreamSubject.eraseToAnyPublisher() }
+    public func configureIntMapStream(from: Int64, count: Int64) {
+        DispatchQueue.global().async { [weak self] in
+            for i in 0..<count {
+                let v = from + i
+                self?._intMapStreamSubject.send(["from": v, "double": v * 2])
+            }
+        }
+    }
+
+    private let _nullableIntMapStreamSubject = PassthroughSubject<[String: Int64]?, Never>()
+    public var nullableIntMapStream: AnyPublisher<[String: Int64]?, Never> { _nullableIntMapStreamSubject.eraseToAnyPublisher() }
+    public func configureNullableIntMapStream(from: Int64, count: Int64) {
+        DispatchQueue.global().async { [weak self] in
+            for i in 0..<count {
+                let v = from + i
+                self?._nullableIntMapStreamSubject.send(i % 2 == 0 ? nil : ["from": v])
+            }
+        }
+    }
+
+    private let _anyMapStreamSubject = PassthroughSubject<[String: Any], Never>()
+    public var anyMapStream: AnyPublisher<[String: Any], Never> { _anyMapStreamSubject.eraseToAnyPublisher() }
+    public func configureAnyMapStream(count: Int64) {
+        DispatchQueue.global().async { [weak self] in
+            for i in 0..<count {
+                let item: [String: Any] = ["count": i, "label": "item\(i)", "ok": i % 2 == 0]
+                self?._anyMapStreamSubject.send(item)
+            }
+        }
+    }
+
+    private let _nullableAnyMapStreamSubject = PassthroughSubject<[String: Any]?, Never>()
+    public var nullableAnyMapStream: AnyPublisher<[String: Any]?, Never> { _nullableAnyMapStreamSubject.eraseToAnyPublisher() }
+    public func configureNullableAnyMapStream(count: Int64) {
+        DispatchQueue.global().async { [weak self] in
+            for i in 0..<count {
+                let item: [String: Any]? = i % 2 == 0 ? nil : ["count": i]
+                self?._nullableAnyMapStreamSubject.send(item)
+            }
+        }
+    }
+
+    private let _anyNativeObjectStreamSubject = PassthroughSubject<Int64, Never>()
+    public var anyNativeObjectStream: AnyPublisher<Int64, Never> { _anyNativeObjectStreamSubject.eraseToAnyPublisher() }
+    public func configureAnyNativeObjectStream(from: Int64, count: Int64) {
+        DispatchQueue.global().async { [weak self] in
+            for i in 0..<count { self?._anyNativeObjectStreamSubject.send(from + i) }
+        }
+    }
+
+    private let _nullableAnyNativeObjectStreamSubject = PassthroughSubject<Int64?, Never>()
+    public var nullableAnyNativeObjectStream: AnyPublisher<Int64?, Never> { _nullableAnyNativeObjectStreamSubject.eraseToAnyPublisher() }
+    public func configureNullableAnyNativeObjectStream(from: Int64, count: Int64) {
+        DispatchQueue.global().async { [weak self] in
+            for i in 0..<count {
+                let v: Int64? = i % 2 == 0 ? nil : from + i
+                self?._nullableAnyNativeObjectStreamSubject.send(v)
+            }
+        }
+    }
+
+    private let _nullablePointStreamSubject = PassthroughSubject<TcPoint?, Never>()
+    public var nullablePointStream: AnyPublisher<TcPoint?, Never> { _nullablePointStreamSubject.eraseToAnyPublisher() }
+    public func configureNullablePointStream(from: Int64, count: Int64) {
+        DispatchQueue.global().async { [weak self] in
+            for i in 0..<count {
+                let v = from + i
+                let item: TcPoint? = i % 2 == 0 ? nil : TcPoint(x: Double(v), y: Double(v) * 0.5, z: 0.0)
+                self?._nullablePointStreamSubject.send(item)
+            }
+        }
+    }
+
+    private let _richStructStreamSubject = PassthroughSubject<TcRichStruct, Never>()
+    public var richStructStream: AnyPublisher<TcRichStruct, Never> { _richStructStreamSubject.eraseToAnyPublisher() }
+    public func configureRichStructStream(from: Int64, count: Int64) {
+        DispatchQueue.global().async { [weak self] in
+            for i in 0..<count {
+                let v = from + i
+                let item = TcRichStruct(
+                    label: "rich-\(v)",
+                    bytes: Data([UInt8(truncatingIfNeeded: v), UInt8(truncatingIfNeeded: v + 1)]),
+                    origin: TcPoint(x: Double(v), y: Double(v) * 0.5, z: 0.0),
+                    status: .ok,
+                    ok: v % 2 == 0,
+                    count: v
+                )
+                self?._richStructStreamSubject.send(item)
+            }
+        }
+    }
+
     // ── N3: @NitroNativeAsync with nullable returns ───────────────────────────
     public func nativeAsyncNullableInt(value: Int64?) async throws -> Int64? { value }
     public func nativeAsyncNullableDouble(value: Double?) async throws -> Double? { value }
@@ -704,9 +806,15 @@ public class NitroTypeCoverageImpl: NSObject, HybridNitroTypeCoverageProtocol {
 }
 
 // §87: the second module (Swift on iOS), on the shared types.
-public class TcSecondModuleImpl: HybridTcSecondProtocol {
+@objc(TcSecondModuleImpl)
+public class TcSecondModuleImpl: NSObject, HybridTcSecondProtocol, TcSecondImplementationProvider {
     private let _vecs = PassthroughSubject<TcSharedVec, Never>()
-    public init() {}
+
+    public static func registerTcSecondImplementation() {
+        TcSecondRegistry.register(TcSecondModuleImpl())
+    }
+
+    public override init() { super.init() }
     public func addVec(a: TcSharedVec, b: TcSharedVec) -> TcSharedVec { TcSharedVec(x: a.x + b.x, y: a.y + b.y) }
     public func nextKind(kind: TcSharedKind) -> TcSharedKind { TcSharedKind(rawValue: (kind.rawValue + 1) % 3)! }
     public func bumpTag(tag: TcSharedTag) -> TcSharedTag { TcSharedTag(name: tag.name, weight: tag.weight + 1, codes: tag.codes.reversed()) }
