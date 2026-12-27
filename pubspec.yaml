@@ -1,7 +1,9 @@
 name: nitro_type_coverage
 description: "A comprehensive integration-test plugin for the Nitrogen code generator."
 version: 0.0.1
-homepage:
+homepage: https://github.com/Shreemanarjun/nitro_type_coverage
+repository: https://github.com/Shreemanarjun/nitro_type_coverage
+issue_tracker: https://github.com/Shreemanarjun/nitro_type_coverage/issues
 
 platforms:
   android:

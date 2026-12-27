@@ -56,7 +56,7 @@ DartNative limitations for this package:
 - `@NitroEntryPoint` background jobs and OS-driven Patrol tests depend on the Flutter engine embedding. They are covered by the Flutter integration suite, not by the DartNative build probe.
 - Web support loads the WASM modules through Flutter assets, so it is not available in DartNative apps.
 
-## Nitro 1.0.0 changes
+## Nitro 1.1.0 changes
 
 All constraints target `nitro`, `nitro_generator`, `nitro_annotations`, and `nitrogen_cli` 1.1.0.
 
